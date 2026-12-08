@@ -1,0 +1,2512 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>DIET QUEST ROOM - Muse風ダイエットお部屋手帳</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap');
+
+    :root {
+      --bg-main: #e5e7eb;
+      --bg-card: #f9fafb;
+      --bg-white: #ffffff;
+      --text-main: #374151;
+      --text-sub: #6b7280;
+      --accent-rose: #a88a86;
+      --accent-rose-dark: #8c6e6a;
+      --accent-sage: #7d9685;
+      --accent-sage-dark: #637c6b;
+      --border-color: #d1d5db;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #d1d5db;
+      color: var(--text-main);
+      font-family: 'Zen Maru Gothic', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* スマホ縦画面ファーストのアプリフレーム */
+    #app-frame {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background-color: var(--bg-main);
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.14);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Muse風カード */
+    .muse-card {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: 16px;
+      box-shadow: 0 2px 0 rgba(156, 163, 175, 0.35);
+    }
+
+    .muse-card-white {
+      background-color: var(--bg-white);
+      border: 1.5px solid var(--border-color);
+      border-radius: 14px;
+    }
+
+    /* 点線＋✦区切り線 */
+    .muse-divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent-rose);
+      font-size: 11px;
+      margin: 10px 0;
+    }
+    .muse-divider::before,
+    .muse-divider::after {
+      content: '';
+      flex: 1;
+      border-top: 1.5px dashed #cbd5e1;
+    }
+
+    /* ドット絵くっきり表示 */
+    .pixel-art {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* キャラアニメーション */
+    @keyframes breathe {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-2px) scaleY(1.03); }
+    }
+    @keyframes hop {
+      0%, 100% { transform: translateY(0); }
+      35% { transform: translateY(-16px) scale(1.06); }
+      70% { transform: translateY(-4px); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      100% { opacity: 0; transform: translateY(-32px) scale(1.2); }
+    }
+
+    .anim-breathe { animation: breathe 2.4s ease-in-out infinite; }
+    .anim-hop { animation: hop 0.55s ease-out; }
+    .anim-shake { animation: shake 0.45s ease-in-out; }
+    .anim-fx { animation: floatUp 1.0s ease-out forwards; }
+
+    /* ルーム背景テーマ */
+    .room-theme-snow {
+      background: linear-gradient(180deg, #dce6f2 0%, #edf2f7 56%, #d8cfc4 56%, #cfc4b7 100%);
+    }
+    .room-theme-study {
+      background: linear-gradient(180deg, #e7dfd5 0%, #f3ede4 56%, #cbb9a4 56%, #bfa992 100%);
+    }
+    .room-theme-gym {
+      background: linear-gradient(180deg, #dfe4ea 0%, #edf0f4 56%, #b8c0c8 56%, #a6b0ba 100%);
+    }
+    .room-theme-wa {
+      background: linear-gradient(180deg, #e5e8df 0%, #f2f4ee 56%, #c8c4a8 56%, #b8b395 100%);
+    }
+
+    /* スクロールバー控えめ */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+
+    /* ボタン押下感 */
+    .btn-press {
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn-press:active {
+      transform: scale(0.97);
+    }
+
+    /* タブ表示制御 */
+    .page-view { display: none; }
+    .page-view.active { display: block; }
+    .subtab-view { display: none; }
+    .subtab-view.active { display: block; }
+  </style>
+</head>
+<body>
+  <div id="app-frame">
+
+    <!-- ==================== 上部固定ヘッダー ==================== -->
+    <header class="sticky top-0 z-30 bg-[#e5e7eb]/95 backdrop-blur-sm border-b border-gray-300 px-3 py-2 flex items-center justify-between">
+      <button id="btn-quick-menu" class="btn-press w-10 h-10 rounded-full bg-white border border-gray-300 flex items-center justify-center text-gray-700 shadow-sm" title="クイックメニュー">
+        <span class="text-lg leading-none">≡</span>
+      </button>
+
+      <button id="btn-header-avatar" class="btn-press flex items-center gap-2 bg-white border border-gray-300 rounded-full pl-1.5 pr-3 py-1 shadow-sm" title="ホームへ戻る">
+        <div id="header-avatar-box" class="w-8 h-8 rounded-full bg-gray-100 border border-gray-200 overflow-hidden flex items-center justify-center"></div>
+        <div class="text-left leading-tight">
+          <div class="text-[11px] font-bold text-gray-700" id="header-title">DIET QUEST</div>
+          <div class="text-[10px] text-[#8c6e6a] font-medium" id="header-sub">まこと と同居中</div>
+        </div>
+      </button>
+
+      <button id="btn-open-settings" class="btn-press w-10 h-10 rounded-full bg-white border border-gray-300 flex items-center justify-center text-gray-700 shadow-sm" title="設定">
+        <span class="text-base font-bold tracking-widest leading-none">•••</span>
+      </button>
+    </header>
+
+    <!-- ==================== メインコンテンツ ==================== -->
+    <main class="flex-1 px-3 pt-3 pb-24 space-y-3">
+
+      <!-- ========================================================
+           PAGE 1: ホーム（お部屋）※初期表示
+           ======================================================== -->
+      <section id="page-home" class="page-view active space-y-3">
+        <!-- ステータスカード -->
+        <div class="muse-card p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-[#a88a86]/20 text-[#8c6e6a]">STATUS</span>
+              <span class="text-xs font-bold text-gray-700" id="home-user-greeting">かずき の記録</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-bold">
+              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">🪙 <span id="stat-gold">0</span>G</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">🎟️ <span id="stat-tickets">0</span></span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="muse-card-white p-2.5">
+              <div class="text-[10px] text-gray-500">現在 / 目標体重</div>
+              <div class="mt-0.5 font-bold text-sm text-gray-800">
+                <span id="stat-cur-weight">98.0</span><span class="text-[11px] font-normal">kg</span>
+                <span class="text-gray-400 mx-0.5">/</span>
+                <span id="stat-target-weight" class="text-[#7d9685]">78.0</span><span class="text-[11px] font-normal">kg</span>
+              </div>
+              <div class="text-[10px] text-gray-500 mt-0.5">目標まであと <span id="stat-remain-weight" class="font-bold text-[#8c6e6a]">20.0</span>kg</div>
+            </div>
+            <div class="muse-card-white p-2.5">
+              <div class="text-[10px] text-gray-500">今日の摂取 / 消費</div>
+              <div class="mt-0.5 font-bold text-sm text-gray-800">
+                <span id="stat-today-in" class="text-[#a88a86]">0</span>
+                <span class="text-gray-400 text-[11px]">/</span>
+                <span id="stat-today-out" class="text-[#7d9685]">0</span>
+                <span class="text-[10px] font-normal">kcal</span>
+              </div>
+              <div class="text-[10px] text-gray-500 mt-0.5">収支 <span id="stat-today-net" class="font-bold">0</span>kcal</div>
+            </div>
+          </div>
+
+          <!-- 14日間クエスト -->
+          <div class="mt-2.5 pt-2 border-t border-dashed border-gray-300 flex items-center justify-between text-xs">
+            <div>
+              <span class="font-bold text-gray-700">14日クエスト</span>
+              <span class="ml-1.5 text-[#637c6b] font-bold"><span id="stat-quest-days">0</span>/10日達成</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="text-[10px] text-gray-500">残りライフ</span>
+              <span id="stat-quest-lives" class="tracking-tighter text-xs">❤️❤️❤️❤️</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- お部屋ウィジェット -->
+        <div class="muse-card p-3">
+          <div class="flex items-center justify-between mb-2 text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-gray-700" id="room-clock-date">12/8(火)</span>
+              <span class="font-mono font-bold text-[#8c6e6a]" id="room-clock-time">22:49</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-white border border-gray-300 text-gray-600" id="room-outfit-badge">衣装：緑ジャージ</span>
+              <button id="btn-room-sheet-shortcut" class="btn-press text-[10px] px-2 py-0.5 rounded-full bg-[#a88a86] text-white font-bold">🖼️ シート読込</button>
+            </div>
+          </div>
+
+          <!-- お部屋ステージ -->
+          <div id="room-stage" class="room-theme-snow relative w-full h-48 rounded-xl border-2 border-gray-300 overflow-hidden select-none cursor-pointer">
+            <!-- 窓などのドット風装飾 -->
+            <div id="room-decor-layer" class="absolute inset-0 pointer-events-none">
+              <div class="absolute top-3 left-1/2 -translate-x-1/2 w-28 h-20 bg-white/75 border-2 border-[#a88a86]/60 rounded-sm overflow-hidden">
+                <div class="w-full h-1/2 bg-sky-200/60"></div>
+                <div class="w-full h-1/2 bg-slate-200/70"></div>
+                <div class="absolute inset-0 border-r border-b border-[#a88a86]/40 w-1/2 h-1/2"></div>
+                <div class="absolute top-0 right-0 border-b border-[#a88a86]/40 w-1/2 h-1/2"></div>
+                <div class="absolute bottom-0 left-0 border-r border-[#a88a86]/40 w-1/2 h-1/2"></div>
+              </div>
+              <div class="absolute bottom-8 left-3 w-12 h-8 bg-[#f3e8dc] border border-[#a88a86]/60 rounded-sm"></div>
+              <div class="absolute bottom-8 right-3 w-10 h-12 bg-[#e8dfd5] border border-[#a88a86]/60 rounded-sm"></div>
+            </div>
+
+            <!-- キャラ配置レイヤー -->
+            <div id="room-actors" class="absolute inset-0"></div>
+            <!-- エフェクトレイヤー -->
+            <div id="room-fx" class="absolute inset-0 pointer-events-none"></div>
+          </div>
+
+          <!-- 吹き出し -->
+          <div class="mt-2.5 muse-card-white p-2.5 relative">
+            <div class="flex items-center justify-between mb-0.5">
+              <span class="text-[11px] font-bold text-[#8c6e6a]" id="speech-speaker">まこと</span>
+              <span class="text-[10px] text-gray-400">お部屋タップでおしゃべり</span>
+            </div>
+            <p id="speech-text" class="text-xs leading-relaxed text-gray-700">
+              かずき、今日も自分のペースでいこうね！まずは体重計に乗るところからだよっ！
+            </p>
+          </div>
+        </div>
+
+        <!-- 今日の10秒トリガー -->
+        <div class="muse-card p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-gray-700">⚡ 今日の10秒トリガー（各+10G）</span>
+            <span class="text-[10px] text-gray-500" id="trigger-progress-text">0/3 達成</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <label class="flex items-center justify-between muse-card-white px-3 py-2 cursor-pointer">
+              <span class="flex items-center gap-2">
+                <input type="checkbox" id="trig-weigh" class="w-4 h-4 accent-[#7d9685]">
+                <span>朝、体重計に乗った</span>
+              </span>
+              <span class="text-[10px] font-bold text-amber-700">+10G</span>
+            </label>
+            <label class="flex items-center justify-between muse-card-white px-3 py-2 cursor-pointer">
+              <span class="flex items-center gap-2">
+                <input type="checkbox" id="trig-chew" class="w-4 h-4 accent-[#7d9685]">
+                <span>食事の最初の3口をよく噛んだ</span>
+              </span>
+              <span class="text-[10px] font-bold text-amber-700">+10G</span>
+            </label>
+            <label class="flex items-center justify-between muse-card-white px-3 py-2 cursor-pointer">
+              <span class="flex items-center gap-2">
+                <input type="checkbox" id="trig-alcohol" class="w-4 h-4 accent-[#7d9685]">
+                <span>飲酒の計量ロック（または休肝日）</span>
+              </span>
+              <span class="text-[10px] font-bold text-amber-700">+10G</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="muse-divider">✦ おでかけメニュー ✦</div>
+
+        <!-- おでかけ2カラムメニュー -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button data-goto="weight" class="btn-press muse-card p-3 text-left flex items-center gap-2.5">
+            <span class="text-2xl">⚖️</span>
+            <div>
+              <div class="text-xs font-bold text-gray-800">体重グラフ</div>
+              <div class="text-[10px] text-gray-500">推移・7日平均</div>
+            </div>
+          </button>
+          <button data-goto="meals" class="btn-press muse-card p-3 text-left flex items-center gap-2.5">
+            <span class="text-2xl">🍽️</span>
+            <div>
+              <div class="text-xs font-bold text-gray-800">AI食事計算</div>
+              <div class="text-[10px] text-gray-500">kcal・PFC解析</div>
+            </div>
+          </button>
+          <button data-goto="workouts" class="btn-press muse-card p-3 text-left flex items-center gap-2.5">
+            <span class="text-2xl">💪</span>
+            <div>
+              <div class="text-xs font-bold text-gray-800">運動メニュー</div>
+              <div class="text-[10px] text-gray-500">BIG3・格闘技</div>
+            </div>
+          </button>
+          <button data-goto="notebook:money" class="btn-press muse-card p-3 text-left flex items-center gap-2.5">
+            <span class="text-2xl">💰</span>
+            <div>
+              <div class="text-xs font-bold text-gray-800">お小遣い帳</div>
+              <div class="text-[10px] text-gray-500">ヒートマップ家計簿</div>
+            </div>
+          </button>
+          <button data-goto="notebook:todo" class="btn-press muse-card p-3 text-left flex items-center gap-2.5">
+            <span class="text-2xl">☑️</span>
+            <div>
+              <div class="text-xs font-bold text-gray-800">ToDoリスト</div>
+              <div class="text-[10px] text-gray-500">完了で+10G</div>
+            </div>
+          </button>
+          <button data-goto="notebook:diary" class="btn-press muse-card p-3 text-left flex items-center gap-2.5">
+            <span class="text-2xl">📔</span>
+            <div>
+              <div class="text-xs font-bold text-gray-800">2カラム日記</div>
+              <div class="text-[10px] text-gray-500">自動タイムライン</div>
+            </div>
+          </button>
+          <button data-goto="notebook:gacha" class="btn-press muse-card p-3 text-left flex items-center gap-2.5">
+            <span class="text-2xl">👗</span>
+            <div>
+              <div class="text-xs font-bold text-gray-800">お着替え・ガチャ</div>
+              <div class="text-[10px] text-gray-500">衣装・部屋テーマ</div>
+            </div>
+          </button>
+          <button data-goto="notebook:gacha" class="btn-press muse-card p-3 text-left flex items-center gap-2.5">
+            <span class="text-2xl">🎁</span>
+            <div>
+              <div class="text-xs font-bold text-gray-800">ご褒美ショップ</div>
+              <div class="text-[10px] text-gray-500">ゴールドで解禁</div>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           PAGE 2: 体重タブ
+           ======================================================== -->
+      <section id="page-weight" class="page-view space-y-3">
+        <div class="muse-card p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold text-gray-800">⚖️ 体重を記録する</h2>
+            <span class="text-[11px] font-bold text-[#8c6e6a]" id="weight-latest-summary">最新: --.-kg</span>
+          </div>
+          <form id="form-weight" class="space-y-2.5 text-xs">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] text-gray-500 mb-0.5">日付</label>
+                <input type="date" id="w-date" required class="w-full rounded-lg border border-gray-300 bg-white px-2.5 py-2">
+              </div>
+              <div>
+                <label class="block text-[10px] text-gray-500 mb-0.5">体重 (kg)</label>
+                <input type="number" id="w-val" step="0.1" min="30" max="250" placeholder="98.0" required class="w-full rounded-lg border border-gray-300 bg-white px-2.5 py-2 font-bold">
+              </div>
+            </div>
+            <div>
+              <label class="block text-[10px] text-gray-500 mb-0.5">メモ（任意）</label>
+              <input type="text" id="w-memo" placeholder="例：朝イチ測定、昨日少し飲んだ" class="w-full rounded-lg border border-gray-300 bg-white px-2.5 py-2">
+            </div>
+            <button type="submit" class="btn-press w-full py-2.5 rounded-xl bg-[#a88a86] text-white font-bold shadow-sm">体重を記録する</button>
+          </form>
+        </div>
+
+        <!-- 折れ線グラフ -->
+        <div class="muse-card p-3.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <h3 class="text-xs font-bold text-gray-700">📈 体重推移グラフ</h3>
+            <div class="flex items-center gap-2 text-[10px] text-gray-500">
+              <span><span class="inline-block w-2 h-2 rounded-full bg-[#a88a86] mr-0.5"></span>実測</span>
+              <span><span class="inline-block w-2 h-2 rounded-full bg-[#7d9685] mr-0.5"></span>7日平均</span>
+              <span><span class="inline-block w-2 h-0.5 bg-amber-500 mr-0.5 align-middle"></span>目標</span>
+            </div>
+          </div>
+          <div class="relative w-full h-52 bg-white rounded-xl border border-gray-200 p-1">
+            <canvas id="weight-chart-canvas" class="w-full h-full"></canvas>
+          </div>
+          <div id="weight-chart-tooltip" class="mt-1.5 text-[11px] text-center text-gray-600 min-h-[18px]">
+            グラフの点をタップすると詳細を表示します
+          </div>
+        </div>
+
+        <!-- 履歴一覧 -->
+        <div class="muse-card p-3.5">
+          <h3 class="text-xs font-bold text-gray-700 mb-2">📋 体重履歴</h3>
+          <div id="weight-history-list" class="space-y-1.5 text-xs max-h-72 overflow-y-auto"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           PAGE 3: AI食事タブ
+           ======================================================== -->
+      <section id="page-meals" class="page-view space-y-3">
+        <div class="muse-card p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-gray-800">🍽️ AI食事カロリー計算</h2>
+            <input type="date" id="meal-date" class="rounded-lg border border-gray-300 bg-white px-2 py-1 text-xs">
+          </div>
+
+          <!-- ワンタッププリセット -->
+          <div>
+            <div class="text-[10px] text-gray-500 mb-1">ワンタップ入力プリセット</div>
+            <div class="flex flex-wrap gap-1.5" id="meal-preset-chips"></div>
+          </div>
+
+          <textarea id="meal-input-text" rows="2" placeholder="食べたもの・飲んだものを自由に入力（例：絹豆腐1丁、納豆1パック、卵2個、キムチ、ウイスキー200ml）" class="w-full rounded-xl border border-gray-300 bg-white p-2.5 text-xs"></textarea>
+
+          <button id="btn-ai-calc-meal" class="btn-press w-full py-2.5 rounded-xl bg-[#7d9685] text-white text-xs font-bold shadow-sm flex items-center justify-center gap-1.5">
+            <span>✨ AIでカロリー計算する</span>
+          </button>
+
+          <!-- 解析結果＆手動微調整フォーム -->
+          <div id="meal-result-box" class="hidden muse-card-white p-3 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-[#8c6e6a]" id="meal-ai-source">AI解析結果（手動微調整OK）</span>
+              <button id="btn-clear-meal-result" class="text-[10px] text-gray-400">閉じる</button>
+            </div>
+            <div id="meal-ai-comment" class="bg-[#f9fafb] border border-dashed border-gray-300 rounded-lg p-2 text-[11px] text-gray-700"></div>
+            <div id="meal-ai-breakdown" class="text-[10px] text-gray-500 space-y-0.5"></div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <div>
+                <label class="block text-[10px] text-gray-500">kcal</label>
+                <input type="number" id="meal-res-kcal" class="w-full rounded border border-gray-300 px-1.5 py-1 font-bold">
+              </div>
+              <div>
+                <label class="block text-[10px] text-gray-500">P(g)</label>
+                <input type="number" id="meal-res-p" step="0.1" class="w-full rounded border border-gray-300 px-1.5 py-1">
+              </div>
+              <div>
+                <label class="block text-[10px] text-gray-500">F(g)</label>
+                <input type="number" id="meal-res-f" step="0.1" class="w-full rounded border border-gray-300 px-1.5 py-1">
+              </div>
+              <div>
+                <label class="block text-[10px] text-gray-500">C(g)</label>
+                <input type="number" id="meal-res-c" step="0.1" class="w-full rounded border border-gray-300 px-1.5 py-1">
+              </div>
+            </div>
+            <button id="btn-save-meal" class="btn-press w-full py-2 rounded-xl bg-[#a88a86] text-white font-bold">この内容で記録する</button>
+          </div>
+        </div>
+
+        <!-- 食事履歴 -->
+        <div class="muse-card p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold text-gray-700">📋 食事ログ</h3>
+            <span class="text-xs font-bold text-[#a88a86]">合計 <span id="meal-day-total">0</span> kcal</span>
+          </div>
+          <div id="meal-history-list" class="space-y-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           PAGE 4: 運動タブ（プリセット追加＆削除対応）
+           ======================================================== -->
+      <section id="page-workouts" class="page-view space-y-3">
+        <div class="muse-card p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-gray-800">💪 運動メニュー記録</h2>
+            <input type="date" id="wo-date" class="rounded-lg border border-gray-300 bg-white px-2 py-1 text-xs">
+          </div>
+
+          <!-- プリセットヘッダー＆編集切替 -->
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-gray-600">種目プリセット</span>
+            <button id="btn-toggle-wo-edit" class="btn-press text-[11px] px-2.5 py-1 rounded-full bg-white border border-gray-300 font-bold text-gray-700">✏️ プリセット編集</button>
+          </div>
+
+          <!-- プリセット一覧 -->
+          <div id="wo-presets-wrap" class="flex flex-wrap gap-1.5"></div>
+
+          <!-- プリセット編集パネル（編集モード時のみ表示） -->
+          <div id="wo-preset-editor" class="hidden muse-card-white p-3 space-y-2 text-xs border-dashed">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-[#8c6e6a]">＋ 新規プリセット追加</span>
+              <button id="btn-reset-wo-presets" class="text-[10px] underline text-gray-500">初期値に戻す</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="wp-new-name" placeholder="種目名（例：懸垂）" class="rounded-lg border border-gray-300 px-2 py-1.5">
+              <select id="wp-new-type" class="rounded-lg border border-gray-300 px-2 py-1.5 bg-white">
+                <option value="weight">ウエイト系 (kg×回×セット)</option>
+                <option value="time">時間・有酸素系 (分)</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] text-gray-500">標準時間 (分)</label>
+                <input type="number" id="wp-new-min" value="30" min="1" class="w-full rounded-lg border border-gray-300 px-2 py-1">
+              </div>
+              <div>
+                <label class="block text-[10px] text-gray-500">目安消費 (kcal)</label>
+                <input type="number" id="wp-new-kcal" value="220" min="0" class="w-full rounded-lg border border-gray-300 px-2 py-1">
+              </div>
+            </div>
+            <button id="btn-add-wo-preset" class="btn-press w-full py-2 rounded-xl bg-[#7d9685] text-white font-bold">プリセットに追加</button>
+          </div>
+
+          <!-- 運動記録フォーム -->
+          <form id="form-workout" class="space-y-2 text-xs pt-1 border-t border-dashed border-gray-300">
+            <div>
+              <label class="block text-[10px] text-gray-500 mb-0.5">種目名</label>
+              <input type="text" id="wo-name" required placeholder="プリセットを選択または入力" class="w-full rounded-lg border border-gray-300 bg-white px-2.5 py-2 font-bold">
+            </div>
+
+            <div id="wo-weight-fields" class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[10px] text-gray-500">重量 (kg)</label>
+                <input type="number" id="wo-kg" step="2.5" value="60" class="w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5">
+              </div>
+              <div>
+                <label class="block text-[10px] text-gray-500">回数</label>
+                <input type="number" id="wo-reps" value="10" class="w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5">
+              </div>
+              <div>
+                <label class="block text-[10px] text-gray-500">セット</label>
+                <input type="number" id="wo-sets" value="3" class="w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] text-gray-500">時間 (分)</label>
+                <input type="number" id="wo-min" value="30" min="1" class="w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5">
+              </div>
+              <div>
+                <label class="block text-[10px] text-gray-500">消費カロリー (kcal)</label>
+                <input type="number" id="wo-kcal" value="220" min="0" class="w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5 font-bold text-[#637c6b]">
+              </div>
+            </div>
+
+            <button type="submit" class="btn-press w-full py-2.5 rounded-xl bg-[#a88a86] text-white font-bold shadow-sm">💪 運動を記録する（+20G）</button>
+          </form>
+        </div>
+
+        <!-- 運動履歴 -->
+        <div class="muse-card p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold text-gray-700">📋 運動ログ</h3>
+            <span class="text-xs font-bold text-[#637c6b]">合計 <span id="wo-day-total">0</span> kcal</span>
+          </div>
+          <div id="wo-history-list" class="space-y-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- ========================================================
+           PAGE 5: 手帳タブ（家計簿 / ToDo / 日記 / ガチャ・ご褒美）
+           ======================================================== -->
+      <section id="page-notebook" class="page-view space-y-3">
+        <!-- 上部サブタブ -->
+        <div class="grid grid-cols-4 gap-1 bg-white p-1 rounded-xl border border-gray-300 text-[11px] font-bold">
+          <button data-subtab="money" class="subtab-btn py-1.5 rounded-lg bg-[#a88a86] text-white">💰 家計簿</button>
+          <button data-subtab="todo" class="subtab-btn py-1.5 rounded-lg text-gray-600">☑️ ToDo</button>
+          <button data-subtab="diary" class="subtab-btn py-1.5 rounded-lg text-gray-600">📔 日記</button>
+          <button data-subtab="gacha" class="subtab-btn py-1.5 rounded-lg text-gray-600">🎁 ガチャ</button>
+        </div>
+
+        <!-- SUBTAB 1: 家計簿（お小遣い帳） -->
+        <div id="subtab-money" class="subtab-view active space-y-3">
+          <!-- 月切替＆カテゴリ別横バー -->
+          <div class="muse-card p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <button id="btn-money-prev" class="btn-press w-8 h-8 rounded-lg bg-white border border-gray-300 font-bold">&lt;</button>
+              <div class="text-center">
+                <div class="text-sm font-bold text-gray-800" id="money-month-label">2026年12月</div>
+                <div class="text-[11px] text-[#8c6e6a] font-bold">月間支出：¥<span id="money-month-total">0</span></div>
+              </div>
+              <button id="btn-money-next" class="btn-press w-8 h-8 rounded-lg bg-white border border-gray-300 font-bold">&gt;</button>
+            </div>
+            <div id="money-cat-bars" class="space-y-2 text-xs"></div>
+          </div>
+
+          <!-- ヒートマップカレンダー -->
+          <div class="muse-card p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-gray-700">📅 日ごとの支出カレンダー</h3>
+              <button id="btn-confirm-nmd" class="btn-press text-[11px] px-2.5 py-1 rounded-full bg-[#7d9685] text-white font-bold">🌿 今日をノーマネー確定</button>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-gray-500">
+              <span class="text-rose-400">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="text-sky-500">土</span>
+            </div>
+            <div id="money-calendar-grid" class="grid grid-cols-7 gap-1"></div>
+            <div id="money-day-detail" class="muse-card-white p-2.5 text-xs space-y-1"></div>
+          </div>
+
+          <!-- 支出記録フォーム -->
+          <div class="muse-card p-3.5">
+            <h3 class="text-xs font-bold text-gray-700 mb-2">＋ 支出を記録</h3>
+            <form id="form-expense" class="space-y-2 text-xs">
+              <div class="grid grid-cols-2 gap-2">
+                <input type="date" id="exp-date" required class="rounded-lg border border-gray-300 bg-white px-2 py-1.5">
+                <select id="exp-cat" class="rounded-lg border border-gray-300 bg-white px-2 py-1.5">
+                  <option value="食費">食費</option>
+                  <option value="酒・嗜好品">酒・嗜好品</option>
+                  <option value="外食">外食</option>
+                  <option value="交際費">交際費</option>
+                  <option value="日用品">日用品</option>
+                  <option value="交通">交通</option>
+                  <option value="その他">その他</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="number" id="exp-amount" min="1" required placeholder="金額 (円)" class="rounded-lg border border-gray-300 bg-white px-2 py-1.5 font-bold">
+                <input type="text" id="exp-memo" placeholder="メモ（任意）" class="rounded-lg border border-gray-300 bg-white px-2 py-1.5">
+              </div>
+              <button type="submit" class="btn-press w-full py-2 rounded-xl bg-[#a88a86] text-white font-bold">支出を保存</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- SUBTAB 2: ToDoリスト -->
+        <div id="subtab-todo" class="subtab-view space-y-3">
+          <div class="muse-card p-3.5 space-y-2.5">
+            <h2 class="text-sm font-bold text-gray-800">☑️ ToDoリスト（完了で+10G）</h2>
+            <form id="form-todo" class="flex gap-2 text-xs">
+              <input type="text" id="todo-input" required placeholder="やることを入力（例：鶏むね肉を買いに行く）" class="flex-1 rounded-xl border border-gray-300 bg-white px-3 py-2">
+              <button type="submit" class="btn-press px-4 py-2 rounded-xl bg-[#7d9685] text-white font-bold">追加</button>
+            </form>
+            <div id="todo-list" class="space-y-1.5 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- SUBTAB 3: 日記（2カラム構成） -->
+        <div id="subtab-diary" class="subtab-view space-y-3">
+          <div class="muse-card p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <input type="date" id="diary-date" class="rounded-lg border border-gray-300 bg-white px-2 py-1 text-xs font-bold">
+              <select id="diary-mood" class="rounded-lg border border-gray-300 bg-white px-2 py-1 text-xs">
+                <option value="ふつう">気分：ふつう</option>
+                <option value="いい感じ">気分：いい感じ✨</option>
+                <option value="ちょっと疲れ">気分：ちょっと疲れ</option>
+                <option value="飲みすぎた">気分：飲みすぎた🍺</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <!-- 左：自動タイムライン -->
+              <div class="muse-card-white p-2.5 min-h-[240px]">
+                <div class="text-[11px] font-bold text-[#8c6e6a] mb-1.5 border-b border-dashed border-gray-200 pb-1">🕒 自動タイムライン</div>
+                <div id="diary-timeline" class="space-y-1.5 text-[11px] text-gray-600"></div>
+              </div>
+              <!-- 右：自由記述日記 -->
+              <div class="muse-card-white p-2.5 flex flex-col min-h-[240px]">
+                <div class="text-[11px] font-bold text-[#637c6b] mb-1.5 border-b border-dashed border-gray-200 pb-1">✏️ ひとこと日記</div>
+                <textarea id="diary-text" class="flex-1 w-full text-xs leading-relaxed resize-none outline-none bg-transparent" placeholder="今日の気づきやメモを自由に書こう..."></textarea>
+                <button id="btn-save-diary" class="btn-press mt-2 py-1.5 rounded-lg bg-[#7d9685] text-white text-[11px] font-bold">日記を保存</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB 4: ガチャ＆お着替え＆ご褒美ショップ -->
+        <div id="subtab-gacha" class="subtab-view space-y-3">
+          <!-- ガチャ -->
+          <div class="muse-card p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-gray-800">🎟️ お着替え＆お部屋ガチャ</h3>
+              <span class="text-xs font-bold text-emerald-700">所持ガチャ券：<span id="gacha-ticket-num">0</span>枚</span>
+            </div>
+            <p class="text-[11px] text-gray-500">ノーマネーデーを2日達成するごとにガチャ券+1枚！被った場合は +30G に変換されます。</p>
+            <button id="btn-pull-gacha" class="btn-press w-full py-2.5 rounded-xl bg-[#a88a86] text-white text-xs font-bold shadow-sm">✨ ガチャを1回引く（1枚消費）</button>
+            <div id="gacha-result-msg" class="hidden muse-card-white p-2.5 text-xs text-center font-bold text-[#8c6e6a]"></div>
+          </div>
+
+          <!-- お着替え＆部屋テーマ -->
+          <div class="muse-card p-3.5 space-y-2.5">
+            <h3 class="text-xs font-bold text-gray-800">👗 獲得済みの衣装・お部屋テーマ</h3>
+            <div>
+              <div class="text-[10px] text-gray-500 mb-1">衣装</div>
+              <div id="outfit-list" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div>
+              <div class="text-[10px] text-gray-500 mb-1">お部屋テーマ</div>
+              <div id="room-theme-list" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- ご褒美ショップ -->
+          <div class="muse-card p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-gray-800">🎁 自作ご褒美ショップ</h3>
+              <span class="text-xs font-bold text-amber-700">所持：<span id="shop-gold-num">0</span>G</span>
+            </div>
+            <div id="reward-list" class="space-y-1.5 text-xs"></div>
+            <form id="form-add-reward" class="flex gap-1.5 text-xs pt-2 border-t border-dashed border-gray-300">
+              <input type="text" id="rw-new-name" required placeholder="ご褒美名" class="flex-1 rounded-lg border border-gray-300 bg-white px-2 py-1.5">
+              <input type="number" id="rw-new-cost" required min="10" step="10" placeholder="G" class="w-16 rounded-lg border border-gray-300 bg-white px-2 py-1.5">
+              <button type="submit" class="btn-press px-3 py-1.5 rounded-lg bg-[#7d9685] text-white font-bold">追加</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== 下部固定ナビゲーションバー ==================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-white/95 backdrop-blur-sm border-t border-gray-300 px-1 py-1.5 grid grid-cols-5 text-center">
+      <button data-nav="home" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-[#8c6e6a] font-bold">
+        <span class="text-lg leading-none">🏠</span>
+        <span class="text-[10px] mt-0.5">ホーム</span>
+      </button>
+      <button data-nav="weight" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-gray-500">
+        <span class="text-lg leading-none">⚖️</span>
+        <span class="text-[10px] mt-0.5">体重</span>
+      </button>
+      <button data-nav="meals" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-gray-500">
+        <span class="text-lg leading-none">🍽️</span>
+        <span class="text-[10px] mt-0.5">AI食事</span>
+      </button>
+      <button data-nav="workouts" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-gray-500">
+        <span class="text-lg leading-none">💪</span>
+        <span class="text-[10px] mt-0.5">運動</span>
+      </button>
+      <button data-nav="notebook" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-gray-500">
+        <span class="text-lg leading-none">📒</span>
+        <span class="text-[10px] mt-0.5">手帳</span>
+      </button>
+    </nav>
+
+    <!-- ==================== クイックメニューモーダル ==================== -->
+    <div id="modal-quick" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+      <div class="muse-card w-full max-w-xs p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-gray-800">≡ クイック移動</h3>
+          <button data-close-modal="modal-quick" class="text-gray-500 text-lg px-2">&times;</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+          <button data-goto="home" class="muse-card-white py-2.5">🏠 ホーム</button>
+          <button data-goto="weight" class="muse-card-white py-2.5">⚖️ 体重</button>
+          <button data-goto="meals" class="muse-card-white py-2.5">🍽️ AI食事</button>
+          <button data-goto="workouts" class="muse-card-white py-2.5">💪 運動</button>
+          <button data-goto="notebook:money" class="muse-card-white py-2.5">💰 家計簿</button>
+          <button data-goto="notebook:todo" class="muse-card-white py-2.5">☑️ ToDo</button>
+          <button data-goto="notebook:diary" class="muse-card-white py-2.5">📔 日記</button>
+          <button data-goto="notebook:gacha" class="muse-card-white py-2.5">🎁 ガチャ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 設定モーダル ==================== -->
+    <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-3">
+      <div class="muse-card w-full max-w-md max-h-[88vh] overflow-y-auto p-4 space-y-4 text-xs">
+        <div class="flex items-center justify-between border-b border-gray-300 pb-2">
+          <h3 class="text-sm font-bold text-gray-800">⚙️ 設定・キャラ・クラウド同期</h3>
+          <button data-close-modal="modal-settings" class="text-gray-500 text-xl px-2">&times;</button>
+        </div>
+
+        <!-- 基本設定 -->
+        <div class="space-y-2">
+          <div class="font-bold text-[#8c6e6a]">基本プロフィール</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] text-gray-500">呼び名</label>
+              <input type="text" id="set-username" class="w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5">
+            </div>
+            <div>
+              <label class="block text-[10px] text-gray-500">目標体重 (kg)</label>
+              <input type="number" id="set-target-w" step="0.1" class="w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] text-gray-500">メイン相棒</label>
+              <select id="set-partner" class="w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5">
+                <option value="makoto">まこと（ボクっ娘相棒）</option>
+                <option value="suiseiseki">翠星石（ツンデレ）</option>
+                <option value="souseiseki">蒼星石（クール丁寧）</option>
+                <option value="marisa">魔理沙（快活）</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <label class="flex items-center gap-2 bg-white border border-gray-300 rounded-lg px-2.5 py-1.5 w-full cursor-pointer">
+                <input type="checkbox" id="set-sound" class="accent-[#7d9685]">
+                <span>効果音 ON</span>
+              </label>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] text-gray-500 mb-1">お部屋の同居ゲスト（最大3人）</label>
+            <div class="flex flex-wrap gap-2" id="set-guests-wrap"></div>
+          </div>
+          <button id="btn-save-settings" class="btn-press w-full py-2 rounded-xl bg-[#7d9685] text-white font-bold">基本設定を保存</button>
+        </div>
+
+        <div class="muse-divider">✦ 7キャラ画像シート ✦</div>
+
+        <!-- 7キャラ一括切り抜き＆個別差し替え -->
+        <div class="space-y-2">
+          <p class="text-[11px] text-gray-600">上段4体（まこと通常/HAPPY/SWEAT/TRAIN）・下段3体（翠星石/蒼星石/魔理沙）の1枚シートを選ぶと、文字をカットして白背景を自動透過します。</p>
+          <label class="btn-press block w-full py-2.5 rounded-xl bg-[#a88a86] text-white text-center font-bold cursor-pointer">
+            🖼️ 7キャラ画像シートを一括読込
+            <input type="file" id="input-sprite-sheet" accept="image/*" class="hidden">
+          </label>
+          <div id="sprite-preview-grid" class="grid grid-cols-4 gap-1.5"></div>
+          <button id="btn-reset-sprites" class="w-full py-1.5 rounded-lg border border-gray-300 bg-white text-gray-600">画像をデフォルトSVGに戻す</button>
+        </div>
+
+        <div class="muse-divider">✦ GASクラウド同期 ✦</div>
+
+        <!-- GAS同期 -->
+        <div class="space-y-2">
+          <input type="url" id="set-gas-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-lg border border-gray-300 bg-white px-2.5 py-1.5">
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-gas-push" class="btn-press py-2 rounded-xl bg-[#7d9685] text-white font-bold">☁️ クラウドへ保存</button>
+            <button id="btn-gas-pull" class="btn-press py-2 rounded-xl bg-[#a88a86] text-white font-bold">☁️ クラウドから読込</button>
+          </div>
+          <button id="btn-copy-gas-code" class="btn-press w-full py-2 rounded-xl bg-white border border-gray-300 font-bold text-gray-700">📋 GAS用コード (Code.gs) をコピー</button>
+        </div>
+
+        <div class="muse-divider">✦ データ管理 ✦</div>
+
+        <!-- バックアップ＆リセット -->
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-export-json" class="btn-press py-2 rounded-xl bg-white border border-gray-300 font-bold">JSON出力</button>
+          <label class="btn-press py-2 rounded-xl bg-white border border-gray-300 font-bold text-center cursor-pointer">
+            JSON復元
+            <input type="file" id="input-import-json" accept=".json" class="hidden">
+          </label>
+        </div>
+        <button id="btn-clear-demo" class="btn-press w-full py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold">🗑️ デモデータを消して最初から始める</button>
+      </div>
+    </div>
+
+    <!-- ==================== カスタム確認モーダル（confirm()代替） ==================== -->
+    <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+      <div class="muse-card w-full max-w-xs p-4 space-y-3">
+        <h4 id="confirm-title" class="text-sm font-bold text-gray-800">確認</h4>
+        <p id="confirm-msg" class="text-xs text-gray-600 leading-relaxed"></p>
+        <div class="flex justify-end gap-2">
+          <button id="btn-confirm-cancel" class="px-3.5 py-1.5 rounded-lg bg-white border border-gray-300 text-xs font-bold text-gray-600">キャンセル</button>
+          <button id="btn-confirm-ok" class="px-3.5 py-1.5 rounded-lg bg-[#a88a86] text-xs font-bold text-white">実行する</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== トースト通知 ==================== -->
+    <div id="toast-container" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-1.5 pointer-events-none w-[90%] max-w-[400px]"></div>
+
+  </div>
+
+  <!-- ========================================================
+       JavaScript ロジック
+       ======================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'diet_quest_room_state_v2';
+      const SPRITE_KEY = 'diet_quest_room_sprites_v2';
+
+      /* --------------------------------------------------------
+         1. マスターデータ（キャラクター・口調・プリセット・衣装）
+         -------------------------------------------------------- */
+      const CHARACTERS = {
+        makoto: {
+          id: 'makoto', name: 'まこと', sprite: 'makoto_normal',
+          personaPrompt: '菊地真風の明るく素直でボーイッシュかつ可愛らしい相棒「まこと」。一人称は必ず「ボク」。語尾は「〜だよ！」「〜だねっ！」「〜しようよ！」「えへへ」「やったね！」など自然なタメ口を使い、「〜だぜ」「〜しろ」のような乱暴な男言葉は絶対に使わない。',
+          tap: (u) => [
+            `えへへ、${u}！今日も一緒にコツコツ頑張ろうねっ！`,
+            `お酒は計量して飲めば大丈夫だよ、${u}！ボクがちゃんと見守ってるからね！`,
+            `最初の3口だけゆっくり噛むと満足感が違うんだって！試してみてね、${u}！`,
+            `完璧じゃなくてもいいんだよ？14日で10日クリアできたらボクたちの勝ちだねっ！`
+          ],
+          down: (u, d) => `やったね、${u}！前回より -${d}kg ちゃんと減ってるよ！えへへ、ボクも自分のことみたいに嬉しいなっ！`,
+          same: (u) => `±0.0kg、しっかりキープできてるよ！増やさなかっただけでもすごいよ、${u}！`,
+          up: (u, d) => `うわっ、+${d}kg ちょっと増えちゃった？大丈夫だよ、${u}！次でまたボクと一緒に取り返そうよ！`,
+          workout: (u) => `お疲れさま、${u}！いい汗かいたね！えへへ、ボクも負けてられないなっ！`,
+          todo: (u, t) => `すごいよ、${u}！「${t}」クリアお疲れさま！+10G ゲットだねっ！`,
+          nmd: (u) => `わぁ、ノーマネーデー達成だよ、${u}！お財布にも優しくてバッチリだねっ！`,
+          reward: (u, n) => `「${n}」の解禁おめでとう、${u}！頑張ったご褒美だもん、思いっきり楽しもうよ！`,
+          gacha: (u, n, isNew) => isNew ? `やったね、${u}！新しく「${n}」をゲットしたよ！さっそく試してみようよ！` : `「${n}」はもう持ってたから +30G に変えておいたよ！`
+        },
+        suiseiseki: {
+          id: 'suiseiseki', name: '翠星石', sprite: 'suiseiseki',
+          personaPrompt: 'ツンデレお嬢様口調の「翠星石」。語尾は「〜ですぅ」「〜なのですね」。チビ人間と呼びつつ根は優しく応援する。',
+          tap: (u) => [
+            `チビ人間、またお酒を飲みすぎたんですぅ？ちゃんと計量するですぅ！`,
+            `……ま、${u}が頑張ってるのは見てるですぅ。少しだけ褒めてやるですぅ。`,
+            `最初の3口くらい、しっかり噛んで食べるですぅ！`
+          ],
+          down: (u, d) => `……ふんっ、-${d}kg 減ってるじゃないですか。ま、少しだけ褒めてやるですぅ！`,
+          same: () => `±0.0kg ですぅか。増えなかっただけマシですぅ。油断しないですぅ！`,
+          up: (u, d) => `むっ、+${d}kg 増えたんですぅ！？……でもライフを1つ使っただけですぅ。明日戻すですぅ！`,
+          workout: () => `おおっ、ちゃんと運動したんですぅか！えらいですぅ、少し見直したですぅ！`,
+          todo: (u, t) => `「${t}」を片付けたんですぅか。やればできるじゃないですか、+10G ですぅ！`,
+          nmd: () => `今日はお金を使わなかったんですぅか！感心感心、その調子ですぅ！`,
+          reward: (u, n) => `「${n}」を解禁するですぅか。頑張ったご褒美なのですから、楽しんでくるですぅ！`,
+          gacha: (u, n, isNew) => isNew ? `おおっ、「${n}」が出たですぅ！なかなか運がいいですぅ！` : `被ったので +30G にしたですぅ。`
+        },
+        souseiseki: {
+          id: 'souseiseki', name: '蒼星石', sprite: 'souseiseki',
+          personaPrompt: '落ち着いた丁寧・クール口調の「蒼星石」。一人称は「僕」、語尾は「〜だよ」「〜だね」。穏やかに寄り添う。',
+          tap: (u) => [
+            `${u}、僕も隣で見守っているよ。焦らず自分のペースでいこう。`,
+            `小さな積み重ねが一番強いんだよ。今日も淡々と記録を残そう。`,
+            `生き方を無理に変えなくても、ルールを整えれば体は応えてくれるさ。`
+          ],
+          down: (u, d) => `素晴らしいね、${u}。前回より -${d}kg 減っているよ。地道な積み重ねの成果だね。`,
+          same: () => `維持できたね。焦らなくていい、安定しているのは良い傾向だよ。`,
+          up: (u, d) => `+${d}kg 少し増えたけど、ライフを1つ使っただけだよ。明日また整えれば大丈夫さ。`,
+          workout: (u) => `お疲れさま、${u}。しっかり体を動かしたね、筋肉も喜んでいると思うよ。`,
+          todo: (u, t) => `「${t}」を終えたんだね。着実に進んでいるよ、+10G だ。`,
+          nmd: () => `ノーマネーデー達成だね。規律ある一日で素敵だよ。`,
+          reward: (u, n) => `「${n}」を解禁したんだね。自分で勝ち取ったご褒美、ゆっくり味わってね。`,
+          gacha: (u, n, isNew) => isNew ? `新しい「${n}」が手に入ったね。さっそく見てみようか。` : `所持済みだったから +30G に変換しておいたよ。`
+        },
+        marisa: {
+          id: 'marisa', name: '魔理沙', sprite: 'marisa',
+          personaPrompt: '快活でフレンドリーな口調の「魔理沙」。語尾は「〜だぜ」「〜な」。気さくに背中を押す。',
+          tap: (u) => [
+            `おっ、${u}！いい感じに絞れてきたじゃないか！`,
+            `ルール守って稼いだゴールドで週末楽しもうぜ！`,
+            `10秒トリガーをサクッと片付けて、あとは堂々と遊ぶのが一番だぜ！`
+          ],
+          down: (u, d) => `おっ、-${d}kg 減ったな！いい感じに絞れてきたじゃないか、${u}！`,
+          same: () => `おお、キープできたな！大崩れしないのが一番の秘訣だぜ！`,
+          up: (u, d) => `おっと、+${d}kg 少し増えたか！まあライフを1個使っただけだぜ、明日サクッと戻そう！`,
+          workout: (u) => `ナイスだぜ、${u}！ガンガン鍛えて、消費カロリーも稼いでいこうぜ！`,
+          todo: (u, t) => `「${t}」完了だな！いい調子だぜ、+10G 持ってけ！`,
+          nmd: () => `ノーマネーデー達成だぜ！浮いた金もガチャ券もおいしいな！`,
+          reward: (u, n) => `「${n}」解禁だな！稼いだゴールドで堂々と楽しんできてくれぜ！`,
+          gacha: (u, n, isNew) => isNew ? `おおっ、新作の「${n}」が出たぜ！当たりだな！` : `被っちまったから +30G に換金だぜ！`
+        }
+      };
+
+      const MEAL_PRESETS = [
+        { label: '平日夜固定食', text: '絹豆腐1丁、納豆1パック、卵2個、キムチ50g', kcal: 440, p: 32, f: 22, c: 26 },
+        { label: 'ウイスキー200ml', text: 'ウイスキー200ml（ハイボール）', kcal: 470, p: 0, f: 0, c: 0 },
+        { label: '芋焼酎300ml', text: '芋焼酎300ml（水割り・炭酸割り）', kcal: 440, p: 0, f: 0, c: 0 },
+        { label: '鶏むね200g＋白米150g', text: '皮なし鶏むね肉200g、白米150g', kcal: 470, p: 48, f: 4, c: 56 },
+        { label: 'プロテイン＋ゆで卵2個', text: 'ホエイプロテイン1杯、ゆで卵2個', kcal: 270, p: 34, f: 11, c: 6 }
+      ];
+
+      const DEFAULT_WORKOUT_PRESETS = [
+        { id: 'wp_bench',  name: 'ベンチプレス',     type: 'weight', min: 40, kcal: 260, kg: 90, reps: 5, sets: 3 },
+        { id: 'wp_dead',   name: 'デッドリフト',     type: 'weight', min: 45, kcal: 320, kg: 130, reps: 5, sets: 3 },
+        { id: 'wp_squat',  name: 'スクワット',       type: 'weight', min: 45, kcal: 310, kg: 110, reps: 5, sets: 3 },
+        { id: 'wp_self1',  name: '自主トレメニュー1', type: 'time',   min: 30, kcal: 230 },
+        { id: 'wp_kick',   name: 'キックボクシング', type: 'time',   min: 60, kcal: 540 },
+        { id: 'wp_nogi',   name: 'ノーギ柔術',       type: 'time',   min: 60, kcal: 500 },
+        { id: 'wp_karate', name: '伝統派空手',       type: 'time',   min: 60, kcal: 460 },
+        { id: 'wp_walk',   name: 'ウォーキング',     type: 'time',   min: 30, kcal: 140 }
+      ];
+
+      const OUTFITS = [
+        { id: 'green_jersey', name: '緑ジャージ' },
+        { id: 'nogi_rash', name: 'ノーギ柔術ラッシュガード' },
+        { id: 'detective_coat', name: '探偵コート' },
+        { id: 'retro_knit', name: 'レトロニット' }
+      ];
+
+      const ROOM_THEMES = [
+        { id: 'snow', name: '雪山の窓辺', cls: 'room-theme-snow' },
+        { id: 'study', name: 'レトロ書斎', cls: 'room-theme-study' },
+        { id: 'gym', name: 'ホームジム', cls: 'room-theme-gym' },
+        { id: 'wa', name: '和モダン', cls: 'room-theme-wa' }
+      ];
+
+      const EXPENSE_CATS = ['食費', '酒・嗜好品', '外食', '交際費', '日用品', '交通', 'その他'];
+
+      const SPRITE_SLOTS = [
+        { key: 'makoto_normal', label: 'まこと(通常)' },
+        { key: 'makoto_happy',  label: 'まこと(HAPPY)' },
+        { key: 'makoto_sweat',  label: 'まこと(SWEAT)' },
+        { key: 'makoto_train',  label: 'まこと(TRAIN)' },
+        { key: 'suiseiseki',    label: '翠星石' },
+        { key: 'souseiseki',    label: '蒼星石' },
+        { key: 'marisa',        label: '魔理沙' }
+      ];
+
+      /* --------------------------------------------------------
+         2. 日付・ユーティリティ・効果音
+         -------------------------------------------------------- */
+      function todayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function offsetDateKey(daysOffset) {
+        const d = new Date();
+        d.setDate(d.getDate() + daysOffset);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function esc(str) {
+        return String(str ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      function showToast(msg, type = 'info') {
+        const box = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const bg = type === 'error' ? 'bg-rose-700' : type === 'success' ? 'bg-[#637c6b]' : 'bg-gray-800';
+        el.className = `${bg} text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-lg text-center transition-opacity duration-300`;
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2500);
+      }
+
+      let confirmCallback = null;
+      function openConfirm(title, msg, onOk) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-msg').textContent = msg;
+        confirmCallback = onOk;
+        document.getElementById('modal-confirm').classList.remove('hidden');
+      }
+      document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
+        document.getElementById('modal-confirm').classList.add('hidden');
+        confirmCallback = null;
+      });
+      document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+        document.getElementById('modal-confirm').classList.add('hidden');
+        if (confirmCallback) confirmCallback();
+        confirmCallback = null;
+      });
+
+      const Sound = {
+        ctx: null,
+        play(freqs, type = 'sine', dur = 0.1) {
+          if (!state.settings.soundOn) return;
+          try {
+            if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+            const now = this.ctx.currentTime;
+            freqs.forEach((f, i) => {
+              const osc = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              osc.type = type;
+              osc.frequency.setValueAtTime(f, now + i * 0.06);
+              g.gain.setValueAtTime(0.08, now + i * 0.06);
+              g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + dur);
+              osc.connect(g);
+              g.connect(this.ctx.destination);
+              osc.start(now + i * 0.06);
+              osc.stop(now + i * 0.06 + dur);
+            });
+          } catch {}
+        },
+        chime() { this.play([587.3, 880], 'sine', 0.12); },
+        fanfare() { this.play([523.2, 659.2, 784.0, 1046.5], 'triangle', 0.15); },
+        uhoh() { this.play([220, 185], 'sawtooth', 0.14); }
+      };
+
+      /* --------------------------------------------------------
+         3. デフォルトデータ＆安全なlocalStorageマージ
+         -------------------------------------------------------- */
+      function createDemoState() {
+        const d0 = todayKey();
+        const d1 = offsetDateKey(-1);
+        const d2 = offsetDateKey(-2);
+        const d3 = offsetDateKey(-3);
+        const d4 = offsetDateKey(-4);
+
+        return {
+          settings: {
+            username: 'かずき',
+            targetWeight: 78.0,
+            partner: 'makoto',
+            guests: ['suiseiseki', 'souseiseki'],
+            soundOn: true,
+            gasUrl: ''
+          },
+          rpg: {
+            gold: 120,
+            tickets: 2,
+            nmdCount: 2,
+            unlockedOutfits: ['green_jersey'],
+            equippedOutfit: 'green_jersey',
+            unlockedRooms: ['snow'],
+            equippedRoom: 'snow'
+          },
+          triggers: {
+            [d0]: { weigh: true, chew: false, alcohol: false }
+          },
+          weights: [
+            { id: 'w1', date: d4, weight: 98.4, memo: 'テスト開始！' },
+            { id: 'w2', date: d3, weight: 98.2, memo: '平日固定食' },
+            { id: 'w3', date: d2, weight: 98.3, memo: '少し塩分多め' },
+            { id: 'w4', date: d1, weight: 97.9, memo: '筋トレ翌日' },
+            { id: 'w5', date: d0, weight: 97.7, memo: '順調に減少中' }
+          ],
+          meals: {
+            [d0]: [
+              { id: 'm1', time: '12:30', text: '皮なし鶏むね肉200g、白米150g', kcal: 470, p: 48, f: 4, c: 56 }
+            ]
+          },
+          workouts: {
+            [d1]: [
+              { id: 'wo1', time: '19:00', name: 'ベンチプレス', detail: '90kg×5回×3セット', min: 40, kcal: 260 }
+            ]
+          },
+          workoutPresets: DEFAULT_WORKOUT_PRESETS.map(p => ({ ...p })),
+          expenses: [
+            { id: 'e1', date: d3, cat: '食費', amount: 1280, memo: '豆腐・納豆・卵・鶏むね' },
+            { id: 'e2', date: d1, cat: '酒・嗜好品', amount: 1650, memo: '週末用ウイスキー' }
+          ],
+          nmdDates: [d4, d2],
+          todos: [
+            { id: 't1', text: '体重計に乗って記録する', done: true, rewarded: true },
+            { id: 't2', text: 'エアフライヤー用の鶏もも肉を買う', done: false, rewarded: false }
+          ],
+          diaries: {
+            [d0]: { mood: 'いい感じ', text: '最初の3口だけゆっくり噛むルール、意外と効いてる気がする。週末のウイスキーに向けて平日貯金を作る。' }
+          },
+          rewards: [
+            { id: 'rw1', name: '週末ウイスキー追加100ml', cost: 60 },
+            { id: 'rw2', name: 'AIモデルいじり解禁', cost: 100 }
+          ],
+          lastSpeech: { speaker: 'まこと', text: 'かずき、今日も自分のペースでいこうね！まずは体重計に乗るところからだよっ！' }
+        };
+      }
+
+      function createEmptyState() {
+        const base = createDemoState();
+        base.weights = [];
+        base.meals = {};
+        base.workouts = {};
+        base.expenses = [];
+        base.nmdDates = [];
+        base.todos = [];
+        base.diaries = {};
+        base.triggers = {};
+        base.rpg.gold = 0;
+        base.rpg.tickets = 1;
+        base.rpg.nmdCount = 0;
+        base.lastSpeech = { speaker: CHARACTERS[base.settings.partner].name, text: `${base.settings.username}、新しくスタートだね！今日も一緒に頑張ろうよっ！` };
+        return base;
+      }
+
+      function safeLoadState() {
+        const base = createDemoState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return base;
+          const p = JSON.parse(raw);
+          if (!p || typeof p !== 'object') return base;
+          return {
+            settings: { ...base.settings, ...(p.settings || {}) },
+            rpg: {
+              ...base.rpg,
+              ...(p.rpg || {}),
+              unlockedOutfits: Array.isArray(p.rpg?.unlockedOutfits) && p.rpg.unlockedOutfits.length ? p.rpg.unlockedOutfits : base.rpg.unlockedOutfits,
+              unlockedRooms: Array.isArray(p.rpg?.unlockedRooms) && p.rpg.unlockedRooms.length ? p.rpg.unlockedRooms : base.rpg.unlockedRooms
+            },
+            triggers: (p.triggers && typeof p.triggers === 'object') ? p.triggers : {},
+            weights: Array.isArray(p.weights) ? p.weights : [],
+            meals: (p.meals && typeof p.meals === 'object') ? p.meals : {},
+            workouts: (p.workouts && typeof p.workouts === 'object') ? p.workouts : {},
+            workoutPresets: Array.isArray(p.workoutPresets) && p.workoutPresets.length ? p.workoutPresets : DEFAULT_WORKOUT_PRESETS.map(x => ({ ...x })),
+            expenses: Array.isArray(p.expenses) ? p.expenses : [],
+            nmdDates: Array.isArray(p.nmdDates) ? p.nmdDates : [],
+            todos: Array.isArray(p.todos) ? p.todos : [],
+            diaries: (p.diaries && typeof p.diaries === 'object') ? p.diaries : {},
+            rewards: Array.isArray(p.rewards) ? p.rewards : base.rewards,
+            lastSpeech: (p.lastSpeech && p.lastSpeech.text) ? p.lastSpeech : base.lastSpeech
+          };
+        } catch {
+          return base;
+        }
+      }
+
+      function loadSprites() {
+        try {
+          const raw = localStorage.getItem(SPRITE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch { return {}; }
+      }
+
+      let state = safeLoadState();
+      let sprites = loadSprites();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          showToast('ローカル保存容量がいっぱいです', 'error');
+        }
+      }
+
+      function saveSprites() {
+        try {
+          localStorage.setItem(SPRITE_KEY, JSON.stringify(sprites));
+        } catch {
+          showToast('画像容量が大きすぎます', 'error');
+        }
+      }
+
+      /* --------------------------------------------------------
+         4. フォールバック用ドット風SVG＆7キャラ自動切り抜き透過
+         -------------------------------------------------------- */
+      function getFallbackSvg(key) {
+        const palettes = {
+          makoto_normal: { hair: '#2c2f36', body: '#3b7a57', eye: '#2c2f36', mood: 'normal' },
+          makoto_happy:  { hair: '#2c2f36', body: '#3b7a57', eye: '#2c2f36', mood: 'happy' },
+          makoto_sweat:  { hair: '#2c2f36', body: '#3b7a57', eye: '#2c2f36', mood: 'sweat' },
+          makoto_train:  { hair: '#2c2f36', body: '#3b7a57', eye: '#2c2f36', mood: 'train' },
+          suiseiseki:    { hair: '#8d5b3e', body: '#4f7a5a', eye: '#b91c1c', eye2: '#15803d', mood: 'normal' },
+          souseiseki:    { hair: '#6b4432', body: '#37476b', eye: '#15803d', eye2: '#b91c1c', mood: 'normal' },
+          marisa:        { hair: '#eab308', body: '#27272a', eye: '#ca8a04', mood: 'happy' }
+        };
+        const c = palettes[key] || palettes.makoto_normal;
+        const eyeL = c.eye;
+        const eyeR = c.eye2 || c.eye;
+        const mouth = c.mood === 'happy' || c.mood === 'train'
+          ? '<path d="M27 36 Q32 42 37 36" fill="none" stroke="#374151" stroke-width="2.2" stroke-linecap="round"/>'
+          : c.mood === 'sweat'
+            ? '<ellipse cx="32" cy="38" rx="3.5" ry="2.5" fill="#ef4444"/>'
+            : '<path d="M29 37 Q32 39 35 37" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round"/>';
+        const extra = c.mood === 'sweat' ? '<text x="48" y="22" font-size="12">💧</text>'
+          : c.mood === 'train' ? '<text x="46" y="48" font-size="13">💪</text>'
+          : c.mood === 'happy' ? '<text x="46" y="18" font-size="11">✨</text>' : '';
+
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+          <rect x="20" y="42" width="24" height="16" rx="4" fill="${c.body}" stroke="#1f2937" stroke-width="2"/>
+          <rect x="22" y="56" width="7" height="6" rx="2" fill="#374151"/>
+          <rect x="35" y="56" width="7" height="6" rx="2" fill="#374151"/>
+          <circle cx="32" cy="28" r="16" fill="#ffedd5" stroke="#1f2937" stroke-width="2"/>
+          <path d="M16 26 C16 12 48 12 48 26 C44 20 38 19 32 21 C26 19 20 20 16 26 Z" fill="${c.hair}" stroke="#1f2937" stroke-width="2"/>
+          <circle cx="26" cy="30" r="2.6" fill="${eyeL}"/>
+          <circle cx="38" cy="30" r="2.6" fill="${eyeR}"/>
+          <circle cx="26.8" cy="29.2" r="0.8" fill="#fff"/>
+          <circle cx="38.8" cy="29.2" r="0.8" fill="#fff"/>
+          ${mouth}
+          ${extra}
+        </svg>`;
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      function getSpriteUrl(key) {
+        return sprites[key] || getFallbackSvg(key);
+      }
+
+      // 外周フラッドフィルによる白背景透過（瞳・エプロンの白を保護）
+      function floodFillTransparent(ctx, w, h, threshold = 238) {
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        const visited = new Uint8Array(w * h);
+        const stack = [];
+
+        const isWhite = (idx) => d[idx] >= threshold && d[idx + 1] >= threshold && d[idx + 2] >= threshold && d[idx + 3] > 0;
+
+        for (let x = 0; x < w; x++) {
+          stack.push(x, (h - 1) * w + x);
+        }
+        for (let y = 0; y < h; y++) {
+          stack.push(y * w, y * w + (w - 1));
+        }
+
+        while (stack.length > 0) {
+          const p = stack.pop();
+          if (visited[p]) continue;
+          visited[p] = 1;
+          const idx = p * 4;
+          if (!isWhite(idx)) continue;
+          d[idx + 3] = 0;
+
+          const x = p % w;
+          const y = (p - x) / w;
+          if (x > 0) stack.push(p - 1);
+          if (x < w - 1) stack.push(p + 1);
+          if (y > 0) stack.push(p - w);
+          if (y < h - 1) stack.push(p + w);
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+
+      // 7キャラシート一括切り抜き（上段4体・下段3体、下部テキストラベルを除外）
+      function processSpriteSheet(file) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const W = img.width;
+            const H = img.height;
+            const topBoxes = [
+              { key: 'makoto_normal', x: 0.00, y: 0.03, w: 0.25, h: 0.40 },
+              { key: 'makoto_happy',  x: 0.25, y: 0.03, w: 0.25, h: 0.40 },
+              { key: 'makoto_sweat',  x: 0.50, y: 0.03, w: 0.25, h: 0.40 },
+              { key: 'makoto_train',  x: 0.75, y: 0.03, w: 0.25, h: 0.40 }
+            ];
+            const botBoxes = [
+              { key: 'suiseiseki', x: 0.10, y: 0.50, w: 0.26, h: 0.41 },
+              { key: 'souseiseki', x: 0.37, y: 0.50, w: 0.26, h: 0.41 },
+              { key: 'marisa',     x: 0.64, y: 0.50, w: 0.26, h: 0.41 }
+            ];
+
+            [...topBoxes, ...botBoxes].forEach((b) => {
+              const outSize = 140;
+              const c = document.createElement('canvas');
+              c.width = outSize;
+              c.height = outSize;
+              const ctx = c.getContext('2d');
+              ctx.clearRect(0, 0, outSize, outSize);
+              ctx.drawImage(img, b.x * W, b.y * H, b.w * W, b.h * H, 0, 0, outSize, outSize);
+              floodFillTransparent(ctx, outSize, outSize, 236);
+              sprites[b.key] = c.toDataURL('image/png');
+            });
+
+            saveSprites();
+            renderAll();
+            renderSpritePreviewGrid();
+            Sound.fanfare();
+            showToast('7キャラの一括切り抜き＆透過が完了しました！', 'success');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      /* --------------------------------------------------------
+         5. ナビゲーション＆タブ制御
+         -------------------------------------------------------- */
+      let activePage = 'home';
+      let activeSubtab = 'money';
+      let moneyYear = new Date().getFullYear();
+      let moneyMonth = new Date().getMonth();
+      let selectedMoneyDate = todayKey();
+      let woEditMode = false;
+      let currentWoPresetId = state.workoutPresets[0]?.id || null;
+      let chartPoints = [];
+
+      function navigateTo(target) {
+        if (target.includes(':')) {
+          const [p, sub] = target.split(':');
+          activePage = p;
+          activeSubtab = sub;
+        } else {
+          activePage = target;
+        }
+
+        document.querySelectorAll('.page-view').forEach((el) => {
+          el.classList.toggle('active', el.id === `page-${activePage}`);
+        });
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          const isAct = btn.dataset.nav === activePage;
+          btn.classList.toggle('text-[#8c6e6a]', isAct);
+          btn.classList.toggle('font-bold', isAct);
+          btn.classList.toggle('text-gray-500', !isAct);
+        });
+
+        if (activePage === 'notebook') {
+          switchSubtab(activeSubtab);
+        }
+        if (activePage === 'weight') {
+          setTimeout(drawWeightChart, 30);
+        }
+        document.getElementById('modal-quick').classList.add('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function switchSubtab(sub) {
+        activeSubtab = sub;
+        document.querySelectorAll('.subtab-view').forEach((el) => {
+          el.classList.toggle('active', el.id === `subtab-${sub}`);
+        });
+        document.querySelectorAll('.subtab-btn').forEach((btn) => {
+          const isAct = btn.dataset.subtab === sub;
+          btn.classList.toggle('bg-[#a88a86]', isAct);
+          btn.classList.toggle('text-white', isAct);
+          btn.classList.toggle('text-gray-600', !isAct);
+        });
+        renderNotebookViews();
+      }
+
+      /* --------------------------------------------------------
+         6. お部屋ウィジェット（トコトコ歩き・タップ反応）
+         -------------------------------------------------------- */
+      let roomActorsState = [];
+      let overrideMainSprite = null;
+      let overrideTimer = null;
+
+      function setSpeech(text, spriteKey = null, fxSymbol = null, animClass = 'anim-hop') {
+        const partner = CHARACTERS[state.settings.partner] || CHARACTERS.makoto;
+        state.lastSpeech = { speaker: partner.name, text };
+        document.getElementById('speech-speaker').textContent = partner.name;
+        document.getElementById('speech-text').textContent = text;
+
+        if (spriteKey && partner.id === 'makoto') {
+          overrideMainSprite = spriteKey;
+          clearTimeout(overrideTimer);
+          overrideTimer = setTimeout(() => { overrideMainSprite = null; renderRoomActors(); }, 4500);
+        }
+        renderRoomActors(animClass);
+
+        if (fxSymbol) {
+          const fx = document.getElementById('room-fx');
+          const span = document.createElement('span');
+          span.textContent = fxSymbol;
+          span.className = 'absolute left-1/2 bottom-20 text-2xl anim-fx';
+          fx.appendChild(span);
+          setTimeout(() => span.remove(), 1100);
+        }
+      }
+
+      function initRoomActors() {
+        const partnerId = state.settings.partner || 'makoto';
+        const guests = (state.settings.guests || []).filter(g => g !== partnerId).slice(0, 3);
+        const ids = [partnerId, ...guests];
+        roomActorsState = ids.map((id, idx) => ({
+          id,
+          isMain: idx === 0,
+          x: 15 + idx * 22,
+          dir: idx % 2 === 0 ? 1 : -1
+        }));
+      }
+
+      function renderRoomActors(mainAnim = '') {
+        const stage = document.getElementById('room-stage');
+        const theme = ROOM_THEMES.find(t => t.id === state.rpg.equippedRoom) || ROOM_THEMES[0];
+        ROOM_THEMES.forEach(t => stage.classList.remove(t.cls));
+        stage.classList.add(theme.cls);
+
+        const wrap = document.getElementById('room-actors');
+        wrap.innerHTML = roomActorsState.map((a) => {
+          const ch = CHARACTERS[a.id] || CHARACTERS.makoto;
+          const spKey = (a.isMain && overrideMainSprite) ? overrideMainSprite : ch.sprite;
+          const flip = a.dir < 0 ? 'scaleX(-1)' : 'scaleX(1)';
+          const sizeCls = a.isMain ? 'w-20 h-20 z-20' : 'w-16 h-16 z-10';
+          return `
+            <div data-actor="${a.id}" style="left:${a.x}%; bottom:12px; transition: left 1.8s linear;" class="absolute ${sizeCls} flex flex-col items-center pointer-events-none">
+              <img src="${getSpriteUrl(spKey)}" alt="${ch.name}" style="transform:${flip};" class="w-full h-full object-contain pixel-art ${a.isMain && mainAnim ? mainAnim : 'anim-breathe'}">
+            </div>`;
+        }).join('');
+      }
+
+      setInterval(() => {
+        if (activePage !== 'home') return;
+        roomActorsState.forEach((a) => {
+          const step = (Math.random() * 14 + 4) * (Math.random() < 0.5 ? 1 : -1);
+          let nx = a.x + step;
+          if (nx < 5) nx = 8;
+          if (nx > 78) nx = 74;
+          a.dir = nx >= a.x ? 1 : -1;
+          a.x = Math.round(nx);
+        });
+        renderRoomActors();
+      }, 2600);
+
+      /* --------------------------------------------------------
+         7. 各画面のレンダリング
+         -------------------------------------------------------- */
+      function renderAll() {
+        const u = state.settings.username || 'かずき';
+        const partner = CHARACTERS[state.settings.partner] || CHARACTERS.makoto;
+
+        // ヘッダー
+        document.getElementById('header-avatar-box').innerHTML = `<img src="${getSpriteUrl(partner.sprite)}" class="w-full h-full object-contain pixel-art">`;
+        document.getElementById('header-sub').textContent = `${partner.name} と同居中`;
+
+        // ホームステータス
+        document.getElementById('home-user-greeting').textContent = `${u} の記録`;
+        document.getElementById('stat-gold').textContent = state.rpg.gold;
+        document.getElementById('stat-tickets').textContent = state.rpg.tickets;
+        document.getElementById('stat-target-weight').textContent = Number(state.settings.targetWeight).toFixed(1);
+
+        const sortedW = [...state.weights].sort((a, b) => a.date.localeCompare(b.date));
+        const curW = sortedW.length ? sortedW[sortedW.length - 1].weight : 98.0;
+        document.getElementById('stat-cur-weight').textContent = curW.toFixed(1);
+        document.getElementById('stat-remain-weight').textContent = Math.max(0, curW - state.settings.targetWeight).toFixed(1);
+
+        const tk = todayKey();
+        const todayIn = (state.meals[tk] || []).reduce((s, m) => s + (Number(m.kcal) || 0), 0);
+        const todayOut = (state.workouts[tk] || []).reduce((s, w) => s + (Number(w.kcal) || 0), 0);
+        document.getElementById('stat-today-in').textContent = todayIn;
+        document.getElementById('stat-today-out').textContent = todayOut;
+        document.getElementById('stat-today-net').textContent = todayIn - todayOut;
+
+        // 14日クエスト集計
+        const recent14 = sortedW.slice(-14);
+        let clearDays = 0;
+        let missDays = 0;
+        recent14.forEach((rec, i) => {
+          const prev = i > 0 ? recent14[i - 1] : null;
+          if (!prev || rec.weight <= prev.weight) clearDays++;
+          else missDays++;
+        });
+        const lives = Math.max(0, 4 - missDays);
+        document.getElementById('stat-quest-days').textContent = clearDays;
+        document.getElementById('stat-quest-lives').textContent = '❤️'.repeat(lives) + '🖤'.repeat(4 - lives);
+
+        // 衣装バッジ＆吹き出し
+        const eqOutfit = OUTFITS.find(o => o.id === state.rpg.equippedOutfit) || OUTFITS[0];
+        document.getElementById('room-outfit-badge').textContent = `衣装：${eqOutfit.name}`;
+        document.getElementById('speech-speaker').textContent = state.lastSpeech.speaker || partner.name;
+        document.getElementById('speech-text').textContent = state.lastSpeech.text;
+
+        // 今日の10秒トリガー
+        const trig = state.triggers[tk] || { weigh: false, chew: false, alcohol: false };
+        document.getElementById('trig-weigh').checked = !!trig.weigh;
+        document.getElementById('trig-chew').checked = !!trig.chew;
+        document.getElementById('trig-alcohol').checked = !!trig.alcohol;
+        const tCount = [trig.weigh, trig.chew, trig.alcohol].filter(Boolean).length;
+        document.getElementById('trigger-progress-text').textContent = `${tCount}/3 達成`;
+
+        initRoomActors();
+        renderRoomActors();
+        renderWeightView(sortedW);
+        renderMealsView();
+        renderWorkoutsView();
+        renderNotebookViews();
+      }
+
+      /* --- 体重ビュー --- */
+      function renderWeightView(sortedW) {
+        const latest = sortedW[sortedW.length - 1];
+        const prev = sortedW[sortedW.length - 2];
+        let summary = '最新: --.-kg';
+        if (latest) {
+          const diff = prev ? (latest.weight - prev.weight).toFixed(1) : null;
+          summary = `最新: ${latest.weight.toFixed(1)}kg` + (diff !== null ? ` (${diff > 0 ? '+' : ''}${diff}kg)` : '');
+        }
+        document.getElementById('weight-latest-summary').textContent = summary;
+
+        const list = document.getElementById('weight-history-list');
+        if (!sortedW.length) {
+          list.innerHTML = '<div class="text-center text-gray-400 py-4">まだ体重の記録がありません</div>';
+        } else {
+          const rev = [...sortedW].reverse();
+          list.innerHTML = rev.map((r, idx) => {
+            const p = rev[idx + 1];
+            const d = p ? (r.weight - p.weight) : null;
+            const dHtml = d === null ? '' : d < 0 ? `<span class="text-[#637c6b] font-bold">${d.toFixed(1)}</span>` : d > 0 ? `<span class="text-rose-500 font-bold">+${d.toFixed(1)}</span>` : '<span class="text-gray-400">±0.0</span>';
+            return `
+              <div class="muse-card-white px-3 py-2 flex items-center justify-between gap-2">
+                <div>
+                  <span class="font-mono text-gray-500 mr-2">${r.date}</span>
+                  <span class="font-bold text-gray-800 mr-1.5">${r.weight.toFixed(1)}kg</span>
+                  ${dHtml}
+                  ${r.memo ? `<div class="text-[10px] text-gray-500 mt-0.5">${esc(r.memo)}</div>` : ''}
+                </div>
+                <button data-del-w="${r.id}" class="text-[11px] text-rose-500 px-2 py-1">削除</button>
+              </div>`;
+          }).join('');
+          list.querySelectorAll('[data-del-w]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.weights = state.weights.filter(x => x.id !== btn.dataset.delW);
+              saveState(); renderAll(); showToast('体重記録を削除しました');
+            });
+          });
+        }
+        if (activePage === 'weight') drawWeightChart();
+      }
+
+      function drawWeightChart() {
+        const canvas = document.getElementById('weight-chart-canvas');
+        if (!canvas) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (rect.width < 10) return;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width;
+        const H = rect.height;
+        ctx.clearRect(0, 0, W, H);
+
+        const sorted = [...state.weights].sort((a, b) => a.date.localeCompare(b.date)).slice(-21);
+        chartPoints = [];
+        if (!sorted.length) {
+          ctx.fillStyle = '#9ca3af';
+          ctx.font = '12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('記録を追加するとグラフが表示されます', W / 2, H / 2);
+          return;
+        }
+
+        const padL = 38, padR = 14, padT = 14, padB = 22;
+        const pW = W - padL - padR;
+        const pH = H - padT - padB;
+
+        const targetW = Number(state.settings.targetWeight) || 78;
+        const vals = sorted.map(r => r.weight);
+        const minV = Math.floor(Math.min(...vals, targetW) - 1);
+        const maxV = Math.ceil(Math.max(...vals) + 1);
+        const range = Math.max(1, maxV - minV);
+
+        const gx = (i) => sorted.length === 1 ? padL + pW / 2 : padL + (i / (sorted.length - 1)) * pW;
+        const gy = (v) => padT + pH - ((v - minV) / range) * pH;
+
+        // Y軸グリッド
+        ctx.strokeStyle = '#e5e7eb';
+        ctx.lineWidth = 1;
+        ctx.fillStyle = '#6b7280';
+        ctx.font = '10px monospace';
+        ctx.textAlign = 'right';
+        for (let i = 0; i <= 3; i++) {
+          const v = minV + (range / 3) * i;
+          const y = gy(v);
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+          ctx.fillText(v.toFixed(1), padL - 5, y + 3);
+        }
+
+        // 目標ライン
+        const ty = gy(targetW);
+        ctx.save();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(padL, ty); ctx.lineTo(W - padR, ty); ctx.stroke();
+        ctx.restore();
+
+        // 7日移動平均
+        if (sorted.length > 1) {
+          ctx.strokeStyle = '#7d9685';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          sorted.forEach((_, i) => {
+            const sub = sorted.slice(Math.max(0, i - 6), i + 1);
+            const avg = sub.reduce((s, r) => s + r.weight, 0) / sub.length;
+            const x = gx(i), y = gy(avg);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+        }
+
+        // 実測ライン
+        if (sorted.length > 1) {
+          ctx.strokeStyle = '#a88a86';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          sorted.forEach((r, i) => {
+            const x = gx(i), y = gy(r.weight);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+        }
+
+        // データ点＆X軸ラベル
+        sorted.forEach((r, i) => {
+          const x = gx(i), y = gy(r.weight);
+          chartPoints.push({ x, y, rec: r });
+          ctx.fillStyle = '#a88a86';
+          ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.stroke();
+        });
+
+        ctx.fillStyle = '#6b7280';
+        ctx.textAlign = 'center';
+        const idxs = sorted.length === 1 ? [0] : [...new Set([0, Math.floor((sorted.length - 1) / 2), sorted.length - 1])];
+        idxs.forEach(i => ctx.fillText(sorted[i].date.slice(5), gx(i), H - 6));
+      }
+
+      /* --- AI食事ビュー --- */
+      function renderMealsView() {
+        const chipWrap = document.getElementById('meal-preset-chips');
+        chipWrap.innerHTML = MEAL_PRESETS.map((p, i) => `
+          <button type="button" data-mp="${i}" class="btn-press text-[11px] px-2.5 py-1 rounded-full bg-white border border-gray-300 text-gray-700">${esc(p.label)}</button>
+        `).join('');
+        chipWrap.querySelectorAll('[data-mp]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = MEAL_PRESETS[Number(btn.dataset.mp)];
+            document.getElementById('meal-input-text').value = p.text;
+            showMealResult(p.kcal, p.p, p.f, p.c, [`${p.label}: 約${p.kcal}kcal`], `${state.settings.username}、定番メニューだね！そのまま記録できるよっ！`, 'プリセット適用（手動調整OK）');
+          });
+        });
+
+        const d = document.getElementById('meal-date').value || todayKey();
+        const list = state.meals[d] || [];
+        const total = list.reduce((s, m) => s + (Number(m.kcal) || 0), 0);
+        document.getElementById('meal-day-total').textContent = total;
+
+        const el = document.getElementById('meal-history-list');
+        if (!list.length) {
+          el.innerHTML = '<div class="text-center text-gray-400 py-3">この日の食事記録はありません</div>';
+        } else {
+          el.innerHTML = list.map(m => `
+            <div class="muse-card-white p-2.5 flex items-start justify-between gap-2">
+              <div>
+                <div class="font-bold text-gray-800">${esc(m.text)}</div>
+                <div class="text-[11px] text-gray-500 mt-0.5">
+                  <span class="font-bold text-[#a88a86]">${m.kcal}kcal</span>
+                  <span class="ml-1.5">P:${m.p}g / F:${m.f}g / C:${m.c}g</span>
+                </div>
+              </div>
+              <button data-del-meal="${m.id}" class="text-[11px] text-rose-500 shrink-0">削除</button>
+            </div>`).join('');
+          el.querySelectorAll('[data-del-meal]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.meals[d] = (state.meals[d] || []).filter(x => x.id !== btn.dataset.delMeal);
+              saveState(); renderAll(); showToast('食事記録を削除しました');
+            });
+          });
+        }
+      }
+
+      function showMealResult(kcal, p, f, c, breakdown, comment, source) {
+        document.getElementById('meal-result-box').classList.remove('hidden');
+        document.getElementById('meal-ai-source').textContent = source;
+        document.getElementById('meal-ai-comment').textContent = comment;
+        document.getElementById('meal-ai-breakdown').innerHTML = (breakdown || []).map(x => `<div>・${esc(x)}</div>`).join('');
+        document.getElementById('meal-res-kcal').value = Math.round(kcal);
+        document.getElementById('meal-res-p').value = Number(p).toFixed(1);
+        document.getElementById('meal-res-f').value = Number(f).toFixed(1);
+        document.getElementById('meal-res-c').value = Number(c).toFixed(1);
+      }
+
+      async function callGeminiMealCalc(text) {
+        const partner = CHARACTERS[state.settings.partner] || CHARACTERS.makoto;
+        const u = state.settings.username || 'かずき';
+        const apiKey = '';
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const payload = {
+          contents: [{
+            parts: [{
+              text: `以下の食事・飲酒内容から、総カロリー(kcal)、タンパク質(p)、脂質(f)、炭水化物(c)、品目ごとの短い内訳(breakdown)、および相棒キャラクターとしての短い応援コメント(comment)をJSONで返してください。\nユーザー名: ${u}\nキャラ設定: ${partner.personaPrompt}\n食事内容: ${text}`
+            }]
+          }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                kcal: { type: 'NUMBER' },
+                p: { type: 'NUMBER' },
+                f: { type: 'NUMBER' },
+                c: { type: 'NUMBER' },
+                breakdown: { type: 'ARRAY', items: { type: 'STRING' } },
+                comment: { type: 'STRING' }
+              },
+              required: ['kcal', 'p', 'f', 'c', 'breakdown', 'comment']
+            }
+          }
+        };
+
+        let lastErr = null;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!raw) throw new Error('Empty response');
+            return JSON.parse(raw);
+          } catch (e) {
+            lastErr = e;
+            await new Promise(r => setTimeout(r, 800 * Math.pow(2, attempt)));
+          }
+        }
+        throw lastErr;
+      }
+
+      function localEstimateMeal(text) {
+        let kcal = 0, p = 0, f = 0, c = 0;
+        const bd = [];
+        const rules = [
+          { re: /豆腐/, k: 180, p: 15, f: 10, c: 6, n: '豆腐' },
+          { re: /納豆/, k: 100, p: 8, f: 5, c: 6, n: '納豆' },
+          { re: /卵|たまご/, k: 150, p: 12, f: 10, c: 1, n: '卵' },
+          { re: /キムチ/, k: 30, p: 1, f: 0, c: 5, n: 'キムチ' },
+          { re: /ウイスキー|ハイボール/, k: 235, p: 0, f: 0, c: 0, n: 'ウイスキー' },
+          { re: /焼酎/, k: 220, p: 0, f: 0, c: 0, n: '焼酎' },
+          { re: /ビール/, k: 150, p: 1, f: 0, c: 11, n: 'ビール' },
+          { re: /鶏むね|ささみ/, k: 220, p: 44, f: 3, c: 0, n: '鶏むね肉' },
+          { re: /鶏もも/, k: 320, p: 32, f: 20, c: 0, n: '鶏もも肉' },
+          { re: /白米|ごはん|ご飯/, k: 250, p: 4, f: 0.5, c: 55, n: 'ご飯' },
+          { re: /プロテイン/, k: 120, p: 24, f: 1.5, c: 3, n: 'プロテイン' }
+        ];
+        rules.forEach(r => {
+          if (r.re.test(text)) { kcal += r.k; p += r.p; f += r.f; c += r.c; bd.push(`${r.n}: 約${r.k}kcal`); }
+        });
+        if (kcal === 0) { kcal = 450; p = 20; f = 15; c = 50; bd.push('一般的な1食分の目安: 約450kcal'); }
+        const u = state.settings.username || 'かずき';
+        return { kcal, p, f, c, breakdown: bd, comment: `${u}、簡易計算で出してみたよ！必要なら数字を微調整して記録してねっ！` };
+      }
+
+      /* --- 運動ビュー --- */
+      function applyWorkoutPreset(preset) {
+        if (!preset) return;
+        currentWoPresetId = preset.id;
+        document.getElementById('wo-name').value = preset.name;
+        const isW = preset.type === 'weight';
+        document.getElementById('wo-weight-fields').classList.toggle('hidden', !isW);
+        if (isW) {
+          document.getElementById('wo-kg').value = preset.kg ?? 60;
+          document.getElementById('wo-reps').value = preset.reps ?? 10;
+          document.getElementById('wo-sets').value = preset.sets ?? 3;
+        }
+        document.getElementById('wo-min').value = preset.min || 30;
+        document.getElementById('wo-kcal').value = preset.kcal || 200;
+      }
+
+      function renderWorkoutsView() {
+        const wrap = document.getElementById('wo-presets-wrap');
+        wrap.innerHTML = (state.workoutPresets || []).map(p => {
+          const act = !woEditMode && p.id === currentWoPresetId ? 'bg-[#a88a86] text-white border-[#a88a86]' : 'bg-white text-gray-700 border-gray-300';
+          return `
+            <button type="button" data-wp="${p.id}" class="btn-press text-[11px] px-2.5 py-1 rounded-full border font-medium flex items-center gap-1 ${act}">
+              <span>${esc(p.name)}</span>
+              ${woEditMode ? `<span data-del-wp="${p.id}" class="text-rose-500 font-bold pl-1">×</span>` : ''}
+            </button>`;
+        }).join('');
+
+        wrap.querySelectorAll('[data-wp]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            if (woEditMode && e.target.dataset.delWp) {
+              state.workoutPresets = state.workoutPresets.filter(x => x.id !== e.target.dataset.delWp);
+              saveState(); renderWorkoutsView(); showToast('プリセットを削除しました');
+              return;
+            }
+            const p = state.workoutPresets.find(x => x.id === btn.dataset.wp);
+            if (p) { applyWorkoutPreset(p); renderWorkoutsView(); }
+          });
+        });
+
+        document.getElementById('wo-preset-editor').classList.toggle('hidden', !woEditMode);
+        document.getElementById('btn-toggle-wo-edit').textContent = woEditMode ? '✓ 編集終了' : '✏️ プリセット編集';
+
+        const d = document.getElementById('wo-date').value || todayKey();
+        const list = state.workouts[d] || [];
+        document.getElementById('wo-day-total').textContent = list.reduce((s, w) => s + (Number(w.kcal) || 0), 0);
+
+        const hist = document.getElementById('wo-history-list');
+        if (!list.length) {
+          hist.innerHTML = '<div class="text-center text-gray-400 py-3">この日の運動記録はありません</div>';
+        } else {
+          hist.innerHTML = list.map(w => `
+            <div class="muse-card-white p-2.5 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-gray-800">${esc(w.name)} <span class="text-[#637c6b] ml-1">-${w.kcal}kcal</span></div>
+                <div class="text-[10px] text-gray-500">${esc(w.detail || `${w.min}分`)}</div>
+              </div>
+              <button data-del-wo="${w.id}" class="text-[11px] text-rose-500">削除</button>
+            </div>`).join('');
+          hist.querySelectorAll('[data-del-wo]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.workouts[d] = (state.workouts[d] || []).filter(x => x.id !== btn.dataset.delWo);
+              saveState(); renderAll(); showToast('運動記録を削除しました');
+            });
+          });
+        }
+      }
+
+      /* --- 手帳4サブタブ --- */
+      function renderNotebookViews() {
+        renderMoneyView();
+        renderTodoView();
+        renderDiaryView();
+        renderGachaView();
+      }
+
+      function renderMoneyView() {
+        document.getElementById('money-month-label').textContent = `${moneyYear}年${moneyMonth + 1}月`;
+        const prefix = `${moneyYear}-${String(moneyMonth + 1).padStart(2, '0')}`;
+        const monthExps = state.expenses.filter(e => e.date.startsWith(prefix));
+        const monthTotal = monthExps.reduce((s, e) => s + Number(e.amount || 0), 0);
+        document.getElementById('money-month-total').textContent = monthTotal.toLocaleString();
+
+        // カテゴリ横バー
+        const catTotals = {};
+        EXPENSE_CATS.forEach(c => catTotals[c] = 0);
+        monthExps.forEach(e => { catTotals[e.cat] = (catTotals[e.cat] || 0) + Number(e.amount || 0); });
+        const maxCat = Math.max(1, ...Object.values(catTotals));
+        document.getElementById('money-cat-bars').innerHTML = EXPENSE_CATS.map(c => {
+          const val = catTotals[c];
+          const pct = Math.round((val / maxCat) * 100);
+          return `
+            <div>
+              <div class="flex justify-between text-[11px] mb-0.5">
+                <span class="text-gray-700">${c}</span>
+                <span class="font-mono font-bold text-gray-800">¥${val.toLocaleString()}</span>
+              </div>
+              <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                <div class="h-full bg-[#a88a86] rounded-full" style="width:${pct}%"></div>
+              </div>
+            </div>`;
+        }).join('');
+
+        // カレンダーグリッド
+        const firstDay = new Date(moneyYear, moneyMonth, 1).getDay();
+        const daysInMonth = new Date(moneyYear, moneyMonth + 1, 0).getDate();
+        const grid = document.getElementById('money-calendar-grid');
+        let html = '';
+        for (let i = 0; i < firstDay; i++) html += '<div></div>';
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dk = `${prefix}-${String(d).padStart(2, '0')}`;
+          const daySum = monthExps.filter(e => e.date === dk).reduce((s, e) => s + Number(e.amount || 0), 0);
+          const isNmd = state.nmdDates.includes(dk);
+          const isSel = dk === selectedMoneyDate;
+          let bg = 'bg-white';
+          if (daySum >= 5000) bg = 'bg-[#a88a86]/60 text-white';
+          else if (daySum >= 2000) bg = 'bg-[#a88a86]/35';
+          else if (daySum > 0) bg = 'bg-[#a88a86]/15';
+          else if (isNmd) bg = 'bg-[#7d9685]/25';
+
+          html += `
+            <button data-cal-d="${dk}" class="${bg} ${isSel ? 'ring-2 ring-[#8c6e6a]' : 'border border-gray-200'} rounded-lg p-1 min-h-[44px] flex flex-col items-center justify-between text-[10px]">
+              <span class="font-bold">${d}${isNmd ? '🌿' : ''}</span>
+              <span class="font-mono text-[9px] truncate w-full text-center">${daySum > 0 ? '¥' + daySum : '-'}</span>
+            </button>`;
+        }
+        grid.innerHTML = html;
+        grid.querySelectorAll('[data-cal-d]').forEach(btn => {
+          btn.addEventListener('click', () => { selectedMoneyDate = btn.dataset.calD; renderMoneyView(); });
+        });
+
+        // 選択日の内訳
+        const dayItems = state.expenses.filter(e => e.date === selectedMoneyDate);
+        const det = document.getElementById('money-day-detail');
+        if (!dayItems.length) {
+          det.innerHTML = `<div class="text-gray-500">${selectedMoneyDate}：支出なし ${state.nmdDates.includes(selectedMoneyDate) ? '🌿 ノーマネーデー' : ''}</div>`;
+        } else {
+          det.innerHTML = `<div class="font-bold text-gray-700 mb-1">${selectedMoneyDate} の内訳</div>` + dayItems.map(e => `
+            <div class="flex items-center justify-between border-t border-gray-100 pt-1">
+              <span><span class="px-1.5 py-0.5 rounded bg-gray-100 text-[10px] mr-1">${e.cat}</span>${esc(e.memo || '')}</span>
+              <span class="font-mono font-bold">¥${Number(e.amount).toLocaleString()} <button data-del-exp="${e.id}" class="text-rose-500 ml-1">×</button></span>
+            </div>`).join('');
+          det.querySelectorAll('[data-del-exp]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.expenses = state.expenses.filter(x => x.id !== btn.dataset.delExp);
+              saveState(); renderAll(); showToast('支出を削除しました');
+            });
+          });
+        }
+      }
+
+      function renderTodoView() {
+        const el = document.getElementById('todo-list');
+        if (!state.todos.length) {
+          el.innerHTML = '<div class="text-center text-gray-400 py-4">タスクはありません</div>';
+          return;
+        }
+        el.innerHTML = state.todos.map(t => `
+          <div class="muse-card-white px-3 py-2 flex items-center justify-between gap-2">
+            <label class="flex items-center gap-2 flex-1 cursor-pointer">
+              <input type="checkbox" data-todo-chk="${t.id}" ${t.done ? 'checked' : ''} class="w-4 h-4 accent-[#7d9685]">
+              <span class="${t.done ? 'line-through text-gray-400' : 'text-gray-800'}">${esc(t.text)}</span>
+            </label>
+            <button data-del-todo="${t.id}" class="text-rose-500 text-[11px]">削除</button>
+          </div>`).join('');
+
+        el.querySelectorAll('[data-todo-chk]').forEach(chk => {
+          chk.addEventListener('change', () => {
+            const t = state.todos.find(x => x.id === chk.dataset.todoChk);
+            if (!t) return;
+            t.done = chk.checked;
+            if (t.done && !t.rewarded) {
+              t.rewarded = true;
+              state.rpg.gold += 10;
+              Sound.chime();
+              const p = CHARACTERS[state.settings.partner] || CHARACTERS.makoto;
+              setSpeech(p.todo(state.settings.username, t.text), 'makoto_happy', '✨');
+              showToast('タスク完了！ +10G 獲得！', 'success');
+            }
+            saveState(); renderAll();
+          });
+        });
+        el.querySelectorAll('[data-del-todo]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.todos = state.todos.filter(x => x.id !== btn.dataset.delTodo);
+            saveState(); renderAll();
+          });
+        });
+      }
+
+      function renderDiaryView() {
+        const dk = document.getElementById('diary-date').value || todayKey();
+        const entry = state.diaries[dk] || { mood: 'ふつう', text: '' };
+        document.getElementById('diary-mood').value = entry.mood || 'ふつう';
+        document.getElementById('diary-text').value = entry.text || '';
+
+        const tl = [];
+        const w = state.weights.find(x => x.date === dk);
+        if (w) tl.push(`⚖️ 体重：${w.weight.toFixed(1)}kg`);
+        (state.meals[dk] || []).forEach(m => tl.push(`🍽️ ${m.text} (${m.kcal}kcal)`));
+        (state.workouts[dk] || []).forEach(wo => tl.push(`💪 ${wo.name} (-${wo.kcal}kcal)`));
+        state.expenses.filter(e => e.date === dk).forEach(e => tl.push(`💰 ${e.cat} ¥${Number(e.amount).toLocaleString()}`));
+        if (state.nmdDates.includes(dk)) tl.push('🌿 ノーマネーデー達成');
+
+        document.getElementById('diary-timeline').innerHTML = tl.length
+          ? tl.map(line => `<div class="pl-2 border-l-2 border-[#a88a86]">${esc(line)}</div>`).join('')
+          : '<div class="text-gray-400">この日の自動ログはまだありません</div>';
+      }
+
+      function renderGachaView() {
+        document.getElementById('gacha-ticket-num').textContent = state.rpg.tickets;
+        document.getElementById('shop-gold-num').textContent = state.rpg.gold;
+
+        document.getElementById('outfit-list').innerHTML = OUTFITS.map(o => {
+          const has = state.rpg.unlockedOutfits.includes(o.id);
+          const eq = state.rpg.equippedOutfit === o.id;
+          return `<button data-eq-outfit="${o.id}" ${has ? '' : 'disabled'} class="text-[11px] px-2.5 py-1 rounded-full border ${eq ? 'bg-[#a88a86] text-white border-[#a88a86]' : has ? 'bg-white text-gray-700 border-gray-300' : 'bg-gray-100 text-gray-400 border-gray-200'}">${has ? o.name : '？？？'}</button>`;
+        }).join('');
+        document.querySelectorAll('[data-eq-outfit]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.rpg.equippedOutfit = btn.dataset.eqOutfit;
+            saveState(); renderAll(); Sound.chime(); showToast('衣装を着替えました！');
+          });
+        });
+
+        document.getElementById('room-theme-list').innerHTML = ROOM_THEMES.map(r => {
+          const has = state.rpg.unlockedRooms.includes(r.id);
+          const eq = state.rpg.equippedRoom === r.id;
+          return `<button data-eq-room="${r.id}" ${has ? '' : 'disabled'} class="text-[11px] px-2.5 py-1 rounded-full border ${eq ? 'bg-[#7d9685] text-white border-[#7d9685]' : has ? 'bg-white text-gray-700 border-gray-300' : 'bg-gray-100 text-gray-400 border-gray-200'}">${has ? r.name : '？？？'}</button>`;
+        }).join('');
+        document.querySelectorAll('[data-eq-room]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.rpg.equippedRoom = btn.dataset.eqRoom;
+            saveState(); renderAll(); Sound.chime(); showToast('お部屋テーマを変更しました！');
+          });
+        });
+
+        document.getElementById('reward-list').innerHTML = state.rewards.map(rw => {
+          const can = state.rpg.gold >= rw.cost;
+          return `
+            <div class="muse-card-white px-3 py-2 flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-gray-800">${esc(rw.name)}</div>
+                <div class="text-[10px] font-bold text-amber-700">🪙 ${rw.cost}G</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button data-buy-rw="${rw.id}" ${can ? '' : 'disabled'} class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${can ? 'bg-[#a88a86] text-white' : 'bg-gray-200 text-gray-400'}">交換</button>
+                <button data-del-rw="${rw.id}" class="text-rose-500 px-1">×</button>
+              </div>
+            </div>`;
+        }).join('');
+
+        document.querySelectorAll('[data-buy-rw]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const rw = state.rewards.find(x => x.id === btn.dataset.buyRw);
+            if (!rw || state.rpg.gold < rw.cost) return;
+            openConfirm('ご褒美の解禁', `「${rw.name}」を ${rw.cost}G で解禁しますか？`, () => {
+              state.rpg.gold -= rw.cost;
+              const p = CHARACTERS[state.settings.partner] || CHARACTERS.makoto;
+              setSpeech(p.reward(state.settings.username, rw.name), 'makoto_happy', '🎁');
+              Sound.fanfare(); saveState(); renderAll(); showToast(`「${rw.name}」を解禁しました！`, 'success');
+            });
+          });
+        });
+        document.querySelectorAll('[data-del-rw]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.rewards = state.rewards.filter(x => x.id !== btn.dataset.delRw);
+            saveState(); renderGachaView();
+          });
+        });
+      }
+
+      /* --------------------------------------------------------
+         8. 設定モーダル・スプライトプレビュー・GAS同期
+         -------------------------------------------------------- */
+      function renderSpritePreviewGrid() {
+        const grid = document.getElementById('sprite-preview-grid');
+        grid.innerHTML = SPRITE_SLOTS.map(s => `
+          <label class="muse-card-white p-1.5 flex flex-col items-center cursor-pointer text-center">
+            <img src="${getSpriteUrl(s.key)}" class="w-12 h-12 object-contain pixel-art">
+            <span class="text-[9px] text-gray-600 mt-0.5 truncate w-full">${s.label}</span>
+            <input type="file" accept="image/*" data-single-sp="${s.key}" class="hidden">
+          </label>`).join('');
+
+        grid.querySelectorAll('[data-single-sp]').forEach(inp => {
+          inp.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const r = new FileReader();
+            r.onload = (ev) => {
+              const img = new Image();
+              img.onload = () => {
+                const c = document.createElement('canvas');
+                c.width = 140; c.height = 140;
+                const ctx = c.getContext('2d');
+                ctx.drawImage(img, 0, 0, 140, 140);
+                floodFillTransparent(ctx, 140, 140, 236);
+                sprites[inp.dataset.singleSp] = c.toDataURL('image/png');
+                saveSprites(); renderAll(); renderSpritePreviewGrid();
+                showToast('個別キャラ画像を更新しました', 'success');
+              };
+              img.src = ev.target.result;
+            };
+            r.readAsDataURL(file);
+          });
+        });
+      }
+
+      function openSettingsModal() {
+        document.getElementById('set-username').value = state.settings.username || 'かずき';
+        document.getElementById('set-target-w').value = state.settings.targetWeight || 78.0;
+        document.getElementById('set-partner').value = state.settings.partner || 'makoto';
+        document.getElementById('set-sound').checked = !!state.settings.soundOn;
+        document.getElementById('set-gas-url').value = state.settings.gasUrl || '';
+
+        const gw = document.getElementById('set-guests-wrap');
+        gw.innerHTML = Object.values(CHARACTERS).map(c => `
+          <label class="flex items-center gap-1 bg-white border border-gray-300 rounded-full px-2.5 py-1 cursor-pointer">
+            <input type="checkbox" value="${c.id}" class="guest-chk accent-[#7d9685]" ${(state.settings.guests || []).includes(c.id) ? 'checked' : ''}>
+            <span>${c.name}</span>
+          </label>`).join('');
+
+        renderSpritePreviewGrid();
+        document.getElementById('modal-settings').classList.remove('hidden');
+      }
+
+      const GAS_CODE_TEMPLATE = `function doGet() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  const val = sheet.getRange('A1').getValue() || '{}';
+  return ContentService.createTextOutput(val).setMimeType(ContentService.MimeType.JSON);
+}
+function doPost(e) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  const body = e.postData ? e.postData.contents : '{}';
+  sheet.getRange('A1').setValue(body);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+      /* --------------------------------------------------------
+         9. イベントリスナー登録
+         -------------------------------------------------------- */
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => navigateTo(btn.dataset.nav)));
+      document.querySelectorAll('[data-goto]').forEach(btn => btn.addEventListener('click', () => navigateTo(btn.dataset.goto)));
+      document.querySelectorAll('.subtab-btn').forEach(btn => btn.addEventListener('click', () => switchSubtab(btn.dataset.subtab)));
+      document.getElementById('btn-header-avatar').addEventListener('click', () => navigateTo('home'));
+      document.getElementById('btn-quick-menu').addEventListener('click', () => document.getElementById('modal-quick').classList.remove('hidden'));
+      document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
+      document.getElementById('btn-room-sheet-shortcut').addEventListener('click', openSettingsModal);
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => document.getElementById(btn.dataset.closeModal).classList.add('hidden'));
+      });
+
+      // お部屋タップ
+      document.getElementById('room-stage').addEventListener('click', () => {
+        const p = CHARACTERS[state.settings.partner] || CHARACTERS.makoto;
+        const lines = p.tap(state.settings.username || 'かずき');
+        const pick = lines[Math.floor(Math.random() * lines.length)];
+        Sound.chime();
+        setSpeech(pick, 'makoto_happy', '✨', 'anim-hop');
+        saveState();
+      });
+
+      // 10秒トリガー
+      ['weigh', 'chew', 'alcohol'].forEach(k => {
+        document.getElementById(`trig-${k}`).addEventListener('change', (e) => {
+          const tk = todayKey();
+          if (!state.triggers[tk]) state.triggers[tk] = { weigh: false, chew: false, alcohol: false };
+          const was = state.triggers[tk][k];
+          state.triggers[tk][k] = e.target.checked;
+          if (!was && e.target.checked) {
+            state.rpg.gold += 10;
+            Sound.chime();
+            const p = CHARACTERS[state.settings.partner] || CHARACTERS.makoto;
+            setSpeech(`${state.settings.username}、10秒トリガー達成えらいねっ！+10G だよ！`, 'makoto_happy', '✨');
+            showToast('トリガー達成！ +10G', 'success');
+          }
+          saveState(); renderAll();
+        });
+      });
+
+      // 体重記録
+      document.getElementById('form-weight').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const date = document.getElementById('w-date').value;
+        const weight = parseFloat(document.getElementById('w-val').value);
+        const memo = document.getElementById('w-memo').value.trim();
+        if (!date || isNaN(weight)) return;
+
+        const earlier = state.weights.filter(x => x.date < date).sort((a, b) => a.date.localeCompare(b.date));
+        const prev = earlier[earlier.length - 1];
+        const idx = state.weights.findIndex(x => x.date === date);
+        if (idx >= 0) state.weights[idx] = { ...state.weights[idx], weight, memo };
+        else state.weights.push({ id: 'w_' + Date.now(), date, weight, memo });
+
+        const p = CHARACTERS[state.settings.partner] || CHARACTERS.makoto;
+        const u = state.settings.username || 'かずき';
+        if (prev) {
+          const diff = Math.round((weight - prev.weight) * 10) / 10;
+          if (diff < 0) {
+            state.rpg.gold += 20;
+            Sound.fanfare();
+            setSpeech(p.down(u, Math.abs(diff).toFixed(1)), 'makoto_happy', '✨', 'anim-hop');
+          } else if (diff === 0) {
+            state.rpg.gold += 10;
+            Sound.chime();
+            setSpeech(p.same(u), 'makoto_normal', '🎵', 'anim-hop');
+          } else {
+            Sound.uhoh();
+            setSpeech(p.up(u, diff.toFixed(1)), 'makoto_sweat', '💧', 'anim-shake');
+          }
+        } else {
+          Sound.chime();
+          setSpeech(`${u}、${weight.toFixed(1)}kg の初回記録ありがとう！ここから一緒に頑張ろうねっ！`, 'makoto_happy', '✨');
+        }
+        document.getElementById('w-memo').value = '';
+        saveState(); renderAll(); showToast('体重を記録しました！', 'success');
+      });
+
+      // グラフ点タップ
+      document.getElementById('weight-chart-canvas').addEventListener('click', (e) => {
+        const rect = e.target.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        let hit = null, best = 24;
+        chartPoints.forEach(pt => {
+          const dist = Math.hypot(pt.x - x, pt.y - y);
+          if (dist < best) { best = dist; hit = pt; }
+        });
+        if (hit) {
+          document.getElementById('weight-chart-tooltip').textContent = `${hit.rec.date}：${hit.rec.weight.toFixed(1)}kg ${hit.rec.memo ? '（' + hit.rec.memo + '）' : ''}`;
+        }
+      });
+
+      // AI食事計算
+      document.getElementById('meal-date').addEventListener('change', renderMealsView);
+      document.getElementById('btn-clear-meal-result').addEventListener('click', () => document.getElementById('meal-result-box').classList.add('hidden'));
+      document.getElementById('btn-ai-calc-meal').addEventListener('click', async () => {
+        const text = document.getElementById('meal-input-text').value.trim();
+        if (!text) { showToast('食事内容を入力してください', 'error'); return; }
+        const btn = document.getElementById('btn-ai-calc-meal');
+        btn.disabled = true;
+        btn.textContent = '✨ AIが計算中...';
+        try {
+          const res = await callGeminiMealCalc(text);
+          showMealResult(res.kcal, res.p, res.f, res.c, res.breakdown, res.comment, '✨ Gemini AI解析結果');
+          setSpeech(res.comment, 'makoto_normal', '🍽️');
+          Sound.chime();
+        } catch {
+          const fb = localEstimateMeal(text);
+          showMealResult(fb.kcal, fb.p, fb.f, fb.c, fb.breakdown, fb.comment, 'ローカル簡易推定（手動調整OK）');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '✨ AIでカロリー計算する';
+        }
+      });
+
+      document.getElementById('btn-save-meal').addEventListener('click', () => {
+        const d = document.getElementById('meal-date').value || todayKey();
+        const text = document.getElementById('meal-input-text').value.trim() || '食事記録';
+        const kcal = parseInt(document.getElementById('meal-res-kcal').value, 10) || 0;
+        const p = parseFloat(document.getElementById('meal-res-p').value) || 0;
+        const f = parseFloat(document.getElementById('meal-res-f').value) || 0;
+        const c = parseFloat(document.getElementById('meal-res-c').value) || 0;
+        if (!state.meals[d]) state.meals[d] = [];
+        state.meals[d].push({ id: 'm_' + Date.now(), text, kcal, p, f, c });
+        document.getElementById('meal-input-text').value = '';
+        document.getElementById('meal-result-box').classList.add('hidden');
+        saveState(); renderAll(); Sound.chime(); showToast('食事を記録しました！', 'success');
+      });
+
+      // 運動プリセット＆記録
+      document.getElementById('wo-date').addEventListener('change', renderWorkoutsView);
+      document.getElementById('btn-toggle-wo-edit').addEventListener('click', () => { woEditMode = !woEditMode; renderWorkoutsView(); });
+      document.getElementById('btn-add-wo-preset').addEventListener('click', () => {
+        const name = document.getElementById('wp-new-name').value.trim();
+        if (!name) { showToast('種目名を入力してください', 'error'); return; }
+        const type = document.getElementById('wp-new-type').value;
+        const min = parseInt(document.getElementById('wp-new-min').value, 10) || 30;
+        const kcal = parseInt(document.getElementById('wp-new-kcal').value, 10) || 200;
+        const np = { id: 'wp_' + Date.now(), name, type, min, kcal, kg: 60, reps: 10, sets: 3 };
+        state.workoutPresets.push(np);
+        document.getElementById('wp-new-name').value = '';
+        applyWorkoutPreset(np);
+        saveState(); renderWorkoutsView(); Sound.chime(); showToast(`「${name}」を追加しました！`, 'success');
+      });
+      document.getElementById('btn-reset-wo-presets').addEventListener('click', () => {
+        openConfirm('プリセット初期化', '運動プリセットを初期の8種目に戻しますか？', () => {
+          state.workoutPresets = DEFAULT_WORKOUT_PRESETS.map(p => ({ ...p }));
+          applyWorkoutPreset(state.workoutPresets[0]);
+          saveState(); renderWorkoutsView(); showToast('初期プリセットに戻しました');
+        });
+      });
+
+      document.getElementById('form-workout').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const d = document.getElementById('wo-date').value || todayKey();
+        const name = document.getElementById('wo-name').value.trim();
+        const min = parseInt(document.getElementById('wo-min').value, 10) || 30;
+        const kcal = parseInt(document.getElementById('wo-kcal').value, 10) || 0;
+        const isW = !document.getElementById('wo-weight-fields').classList.contains('hidden');
+        const detail = isW
+          ? `${document.getElementById('wo-kg').value}kg×${document.getElementById('wo-reps').value}回×${document.getElementById('wo-sets').value}セット (${min}分)`
+          : `${min}分`;
+
+        if (!state.workouts[d]) state.workouts[d] = [];
+        state.workouts[d].push({ id: 'wo_' + Date.now(), name, detail, min, kcal });
+        state.rpg.gold += 20;
+        const p = CHARACTERS[state.settings.partner] || CHARACTERS.makoto;
+        setSpeech(p.workout(state.settings.username || 'かずき'), 'makoto_train', '💪', 'anim-hop');
+        Sound.fanfare(); saveState(); renderAll(); showToast('運動を記録しました！ +20G', 'success');
+      });
+
+      // 家計簿
+      document.getElementById('btn-money-prev').addEventListener('click', () => { moneyMonth--; if (moneyMonth < 0) { moneyMonth = 11; moneyYear--; } renderMoneyView(); });
+      document.getElementById('btn-money-next').addEventListener('click', () => { moneyMonth++; if (moneyMonth > 11) { moneyMonth = 0; moneyYear++; } renderMoneyView(); });
+      document.getElementById('form-expense').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const date = document.getElementById('exp-date').value;
+        const cat = document.getElementById('exp-cat').value;
+        const amount = parseInt(document.getElementById('exp-amount').value, 10);
+        const memo = document.getElementById('exp-memo').value.trim();
+        if (!date || !amount) return;
+        state.expenses.push({ id: 'e_' + Date.now(), date, cat, amount, memo });
+        state.nmdDates = state.nmdDates.filter(d => d !== date);
+        document.getElementById('exp-amount').value = '';
+        document.getElementById('exp-memo').value = '';
+        saveState(); renderAll(); Sound.chime(); showToast('支出を記録しました');
+      });
+      document.getElementById('btn-confirm-nmd').addEventListener('click', () => {
+        const tk = todayKey();
+        if (state.nmdDates.includes(tk)) { showToast('今日はすでにノーマネー確定済みです'); return; }
+        state.nmdDates.push(tk);
+        state.rpg.nmdCount = (state.rpg.nmdCount || 0) + 1;
+        let msg = '🌿 ノーマネーデー確定！';
+        if (state.rpg.nmdCount % 2 === 0) { state.rpg.tickets += 1; msg += ' 🎟️ガチャ券+1枚！'; Sound.fanfare(); }
+        else Sound.chime();
+        const p = CHARACTERS[state.settings.partner] || CHARACTERS.makoto;
+        setSpeech(p.nmd(state.settings.username || 'かずき'), 'makoto_happy', '🌿');
+        saveState(); renderAll(); showToast(msg, 'success');
+      });
+
+      // ToDo
+      document.getElementById('form-todo').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = document.getElementById('todo-input').value.trim();
+        if (!text) return;
+        state.todos.unshift({ id: 't_' + Date.now(), text, done: false, rewarded: false });
+        document.getElementById('todo-input').value = '';
+        saveState(); renderTodoView();
+      });
+
+      // 日記
+      document.getElementById('diary-date').addEventListener('change', renderDiaryView);
+      document.getElementById('btn-save-diary').addEventListener('click', () => {
+        const dk = document.getElementById('diary-date').value || todayKey();
+        state.diaries[dk] = {
+          mood: document.getElementById('diary-mood').value,
+          text: document.getElementById('diary-text').value
+        };
+        saveState(); Sound.chime(); showToast('日記を保存しました', 'success');
+      });
+
+      // ガチャ＆ご褒美
+      document.getElementById('btn-pull-gacha').addEventListener('click', () => {
+        if (state.rpg.tickets <= 0) { showToast('ガチャ券が足りません', 'error'); return; }
+        state.rpg.tickets -= 1;
+        const pool = [
+          ...OUTFITS.map(o => ({ type: 'outfit', id: o.id, name: o.name })),
+          ...ROOM_THEMES.map(r => ({ type: 'room', id: r.id, name: r.name }))
+        ];
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        let isNew = false;
+        if (pick.type === 'outfit' && !state.rpg.unlockedOutfits.includes(pick.id)) {
+          state.rpg.unlockedOutfits.push(pick.id); isNew = true;
+        } else if (pick.type === 'room' && !state.rpg.unlockedRooms.includes(pick.id)) {
+          state.rpg.unlockedRooms.push(pick.id); isNew = true;
+        } else {
+          state.rpg.gold += 30;
+        }
+        const resEl = document.getElementById('gacha-result-msg');
+        resEl.classList.remove('hidden');
+        resEl.textContent = isNew ? `✨ NEW!「${pick.name}」を獲得しました！` : `「${pick.name}」は所持済みのため +30G に変換しました！`;
+        const p = CHARACTERS[state.settings.partner] || CHARACTERS.makoto;
+        setSpeech(p.gacha(state.settings.username || 'かずき', pick.name, isNew), 'makoto_happy', '✨');
+        Sound.fanfare(); saveState(); renderAll();
+      });
+
+      document.getElementById('form-add-reward').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('rw-new-name').value.trim();
+        const cost = parseInt(document.getElementById('rw-new-cost').value, 10);
+        if (!name || !cost) return;
+        state.rewards.push({ id: 'rw_' + Date.now(), name, cost });
+        document.getElementById('rw-new-name').value = '';
+        document.getElementById('rw-new-cost').value = '';
+        saveState(); renderGachaView(); showToast('ご褒美を追加しました');
+      });
+
+      // 設定保存・スプライト・GAS・バックアップ
+      document.getElementById('btn-save-settings').addEventListener('click', () => {
+        state.settings.username = document.getElementById('set-username').value.trim() || 'かずき';
+        state.settings.targetWeight = parseFloat(document.getElementById('set-target-w').value) || 78.0;
+        state.settings.partner = document.getElementById('set-partner').value;
+        state.settings.soundOn = document.getElementById('set-sound').checked;
+        state.settings.gasUrl = document.getElementById('set-gas-url').value.trim();
+        state.settings.guests = [...document.querySelectorAll('.guest-chk:checked')].map(c => c.value).slice(0, 3);
+        saveState(); renderAll(); showToast('設定を保存しました', 'success');
+      });
+
+      document.getElementById('input-sprite-sheet').addEventListener('change', (e) => {
+        if (e.target.files[0]) processSpriteSheet(e.target.files[0]);
+      });
+      document.getElementById('btn-reset-sprites').addEventListener('click', () => {
+        openConfirm('画像リセット', '登録したキャラ画像をすべて消してデフォルトSVGに戻しますか？', () => {
+          sprites = {}; saveSprites(); renderAll(); renderSpritePreviewGrid(); showToast('画像をリセットしました');
+        });
+      });
+
+      document.getElementById('btn-copy-gas-code').addEventListener('click', () => {
+        const ta = document.createElement('textarea');
+        ta.value = GAS_CODE_TEMPLATE;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('GAS用コード (Code.gs) をコピーしました！', 'success');
+      });
+
+      document.getElementById('btn-gas-push').addEventListener('click', async () => {
+        const url = document.getElementById('set-gas-url').value.trim();
+        if (!url) { showToast('GASのWebアプリURLを入力してください', 'error'); return; }
+        state.settings.gasUrl = url; saveState();
+        try {
+          await fetch(url, { method: 'POST', mode: 'no-cors', body: JSON.stringify(state) });
+          showToast('クラウドへ保存リクエストを送信しました！', 'success');
+        } catch { showToast('クラウド保存に失敗しました', 'error'); }
+      });
+
+      document.getElementById('btn-gas-pull').addEventListener('click', async () => {
+        const url = document.getElementById('set-gas-url').value.trim();
+        if (!url) { showToast('GASのWebアプリURLを入力してください', 'error'); return; }
+        try {
+          const res = await fetch(url);
+          const data = await res.json();
+          if (data && data.settings) {
+            state = { ...safeLoadState(), ...data };
+            saveState(); renderAll(); showToast('クラウドからデータを読み込みました！', 'success');
+          } else { showToast('クラウドに有効なデータがありませんでした', 'error'); }
+        } catch { showToast('クラウド読み込みに失敗しました', 'error'); }
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `diet_quest_backup_${todayKey()}.json`;
+        a.click();
+        showToast('JSONバックアップを出力しました', 'success');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = (ev) => {
+          try {
+            const p = JSON.parse(ev.target.result);
+            if (!p.settings) throw new Error();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+            state = safeLoadState();
+            renderAll(); showToast('バックアップを復元しました！', 'success');
+          } catch { showToast('JSONファイルの形式が正しくありません', 'error'); }
+        };
+        r.readAsText(f);
+      });
+
+      document.getElementById('btn-clear-demo').addEventListener('click', () => {
+        openConfirm('デモデータ削除', 'デモデータを含むすべての記録を消して、最初から始めますか？', () => {
+          state = createEmptyState();
+          saveState(); renderAll();
+          document.getElementById('modal-settings').classList.add('hidden');
+          showToast('データを初期化しました！', 'success');
+        });
+      });
+
+      /* --------------------------------------------------------
+         10. 時計更新＆アプリ起動
+         -------------------------------------------------------- */
+      function updateClock() {
+        const d = new Date();
+        const w = ['日', '月', '火', '水', '木', '金', '土'][d.getDay()];
+        document.getElementById('room-clock-date').textContent = `${d.getMonth() + 1}/${d.getDate()}(${w})`;
+        document.getElementById('room-clock-time').textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        const tk = todayKey();
+        document.getElementById('w-date').value = tk;
+        document.getElementById('meal-date').value = tk;
+        document.getElementById('wo-date').value = tk;
+        document.getElementById('exp-date').value = tk;
+        document.getElementById('diary-date').value = tk;
+
+        if (state.workoutPresets.length) applyWorkoutPreset(state.workoutPresets[0]);
+        updateClock();
+        setInterval(updateClock, 15000);
+        renderAll();
+        navigateTo('home');
+      });
+
+      window.addEventListener('resize', () => {
+        if (activePage === 'weight') drawWeightChart();
+      });
+    })();
+  </script>
+</body>
+</html>
